@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><title>Habit Planner | HabitFlow+</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<link rel="stylesheet" href="css/style.css"/>
+<style>
+.planner-layout{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:768px){.planner-layout{grid-template-columns:1fr}}
+.goal-tag{display:inline-block;padding:7px 16px;border-radius:20px;border:1.5px solid var(--border);font-size:.82rem;font-weight:600;cursor:pointer;transition:all var(--transition);color:var(--text2);margin:4px}
+.goal-tag:hover{border-color:var(--primary);color:var(--primary)}
+.goal-tag.sel{background:var(--primary);border-color:var(--primary);color:#fff}
+.habit-plan-card{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:12px;transition:all var(--transition)}
+.habit-plan-card:hover{border-color:rgba(108,99,255,.35);transform:translateX(3px)}
+.hpc-head{padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+.hpc-body{padding:12px 16px;font-size:.84rem;color:var(--text2);line-height:1.6}
+.hpc-tag{font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:20px;background:rgba(108,99,255,.1);color:#9b93ff;border:1px solid rgba(108,99,255,.2)}
+.add-habit-btn{padding:6px 14px;background:rgba(0,229,160,.1);border:1px solid rgba(0,229,160,.25);border-radius:var(--radius-sm);color:var(--accent);font-size:.78rem;font-weight:700;cursor:pointer;transition:all var(--transition)}
+.add-habit-btn:hover{background:rgba(0,229,160,.2)}
+.add-habit-btn.added{opacity:.5;cursor:default}
+.gen-btn{width:100%;padding:14px;font-size:1rem;font-weight:700;background:linear-gradient(135deg,var(--primary),var(--accent));border:none;border-radius:var(--radius);color:#fff;cursor:pointer;transition:all var(--transition);margin-top:12px}
+.gen-btn:hover{opacity:.9;transform:translateY(-1px)}
+.gen-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.loading-plan{text-align:center;padding:40px;color:var(--text3)}
+.spin{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:sp 0.8s linear infinite;margin:0 auto 12px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.plan-summary{background:linear-gradient(135deg,rgba(108,99,255,.12),rgba(0,229,160,.06));border:1px solid rgba(108,99,255,.2);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+.week-badge{display:inline-block;background:var(--primary);color:#fff;border-radius:20px;padding:3px 12px;font-size:.75rem;font-weight:700;margin-bottom:8px}
+</style>
+</head>
+<body>
+<script src="js/app.js"></script>
+<script>var token=requireAuth();</script>
+<header class="navbar">
+  <div class="logo">HabitFlow+</div>
+  <div class="menu-icon" onclick="toggleMenu()">&#9776;</div>
+<nav class="nav-links" id="navLinks">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="analytics.html">Analytics</a>
+    <div class="nav-dropdown">
+      <button class="nav-dropdown-btn" onclick="toggleDropdown('featDropdown')">Features <span class="chevron">&#9660;</span></button>
+      <div class="dropdown-menu" id="featDropdown">
+        <span class="dropdown-section-label">Track</span>
+        <a href="calendar.html">&#128197; Calendar</a>
+        <a href="journal.html">&#128221; Daily Journal</a>
+        <a href="photo.html">&#128248; Photo Proof</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">Productivity</span>
+        <a href="timer.html">&#9201; Focus Timer</a>
+        <a href="routines.html">&#127774; Routines</a>
+        <a href="challenges.html">&#129309; Challenges</a>
+        <a href="boss.html">&#128122; Boss Battle</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">AI Features</span>
+        <a href="coach.html">&#129302; Habit Coach</a>
+        <a href="planner.html">&#127775; Habit Planner</a>
+        <a href="suggest.html">&#129504; AI Suggestions</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">Insights</span>
+        <a href="leaderboard.html">&#127942; Leaderboard</a>
+        <a href="report.html">&#128202; Weekly Report</a>
+        <a href="roadmap.html">&#128506; Roadmap</a>
+        <a href="partner.html">&#129309; Accountability</a>
+      </div>
+    </div>
+    <a href="profile.html">Profile</a>
+    <button class="theme-toggle" id="themeToggleBtn" onclick="toggleDarkMode()">&#9728;&#65039; Light</button>
+    <a href="#" onclick="logout()" style="color:var(--warn);">Logout</a>
+  </nav>
+</header>
+<div class="container-wide" style="padding-top:20px">
+  <div class="page-header" style="margin-bottom:16px">
+    <h1>&#127775; AI Habit Plan Generator</h1>
+    <p>Tell the AI your goal and it builds a full personalised habit plan for you</p>
+  </div>
+  <div class="planner-layout">
+    <div>
+      <div class="card" style="margin-bottom:20px">
+        <h3 style="margin-bottom:16px">&#127919; What is your main goal?</h3>
+        <div id="goalTags">
+          <span class="goal-tag" data-goal="Lose weight and get fit">&#127939; Lose weight &amp; get fit</span>
+          <span class="goal-tag" data-goal="Study better and ace my exams">&#128218; Ace my exams</span>
+          <span class="goal-tag" data-goal="Build mental strength and reduce stress">&#129504; Reduce stress</span>
+          <span class="goal-tag" data-goal="Be more productive and stop procrastinating">&#9889; Stop procrastinating</span>
+          <span class="goal-tag" data-goal="Improve my health and energy levels">&#127822; Improve health &amp; energy</span>
+          <span class="goal-tag" data-goal="Build better sleep habits">&#127774; Better sleep</span>
+          <span class="goal-tag" data-goal="Learn a new skill or hobby">&#127381; Learn a new skill</span>
+          <span class="goal-tag" data-goal="Become more consistent and disciplined">&#128170; Build discipline</span>
+        </div>
+        <div class="form-group" style="margin-top:16px">
+          <label>Or describe your own goal</label>
+          <input type="text" id="customGoal" placeholder="e.g. Train for a marathon, become a better coder..."/>
+        </div>
+        <div class="form-group">
+          <label>Plan Duration</label>
+          <select id="planDuration">
+            <option value="1 week">1 Week — Quick Start</option>
+            <option value="30 days" selected>30 Days — Build the habit</option>
+            <option value="3 months">3 Months — Deep transformation</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Daily time available</label>
+          <select id="planTime">
+            <option value="15 minutes">15 minutes — Minimal</option>
+            <option value="30 minutes" selected>30 minutes — Moderate</option>
+            <option value="1 hour">1 hour — Committed</option>
+            <option value="2+ hours">2+ hours — All in</option>
+          </select>
+        </div>
+        <button class="gen-btn" id="genBtn" onclick="generatePlan()">&#9889; Generate My Habit Plan</button>
+      </div>
+    </div>
+    <div>
+      <div id="planOutput">
+        <div class="card" style="text-align:center;padding:48px;color:var(--text3)">
+          <div style="font-size:3rem;margin-bottom:16px">&#127775;</div>
+          <p style="font-size:.9rem">Select your goal on the left and click<br><strong style="color:var(--text)">Generate My Habit Plan</strong> to get a personalised plan from AI</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+var selGoal="";
+document.querySelectorAll(".goal-tag").forEach(function(tag){
+  tag.onclick=function(){
+    document.querySelectorAll(".goal-tag").forEach(function(t){t.classList.remove("sel");});
+    tag.classList.add("sel");
+    selGoal=tag.dataset.goal;
+    document.getElementById("customGoal").value="";
+  };
+});
+
+async function generatePlan(){
+  var goal=document.getElementById("customGoal").value.trim()||selGoal;
+  if(!goal){showToast("Please select or type a goal first","error");return;}
+  var duration=document.getElementById("planDuration").value;
+  var time=document.getElementById("planTime").value;
+
+  document.getElementById("planOutput").innerHTML='<div class="loading-plan"><div class="spin"></div><p>Building your personalised habit plan...</p></div>';
+  document.getElementById("genBtn").disabled=true;
+
+  var prompt="Create a detailed habit plan for someone whose goal is: "+goal+". Duration: "+duration+". Daily time available: "+time+". Return ONLY valid JSON with this structure: {title, summary, weeklyTheme, habits:[{title, category (Health/Study/Fitness/Productivity/General), duration, why, difficulty (easy/medium/hard), time}]}. Include 5-7 habits. No markdown, no extra text, just the JSON object.";
+
+  try{
+    var res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,messages:[{role:"user",content:prompt}]})});
+    var data=await res.json();
+    var raw=data.content&&data.content[0]?data.content[0].text:"";
+    var clean=raw.replace(/```json|```/g,"").trim();
+    var plan=JSON.parse(clean);
+    renderPlan(plan,goal,duration);
+  }catch(e){
+    document.getElementById("planOutput").innerHTML='<div class="card" style="text-align:center;padding:32px;color:var(--text3)"><p>Could not generate plan. Make sure the app is connected to the internet.</p></div>';
+  }
+  document.getElementById("genBtn").disabled=false;
+}
+
+function renderPlan(plan,goal,duration){
+  var diffColor={easy:"var(--accent)",medium:"#ffba26",hard:"#ff7b7b"};
+  var html='<div class="plan-summary">'
+    +'<div class="week-badge">&#127775; '+duration+' Plan</div>'
+    +'<h3 style="margin-bottom:8px">'+plan.title+'</h3>'
+    +'<p style="font-size:.87rem;color:var(--text2)">'+plan.summary+'</p>'
+    +'<p style="font-size:.82rem;margin-top:10px;color:var(--text3)"><strong style="color:var(--text)">Week 1 focus:</strong> '+plan.weeklyTheme+'</p>'
+    +'</div>';
+
+  html+=plan.habits.map(function(h){
+    var cat=h.category||"General";
+    var dc=diffColor[h.difficulty]||"#8a9ec8";
+    return '<div class="habit-plan-card">'
+      +'<div class="hpc-head">'
+        +'<div>'
+          +'<span style="font-weight:700;font-size:.9rem">'+h.title+'</span>'
+          +'<span class="hpc-tag" style="margin-left:8px">'+cat+'</span>'
+        +'</div>'
+        +'<div style="display:flex;align-items:center;gap:8px">'
+          +'<span style="font-size:.75rem;font-weight:700;color:'+dc+'">'+h.difficulty+'</span>'
+          +'<button class="add-habit-btn" data-title="'+h.title+'" data-cat="'+cat+'" onclick="addHabit(this)">+ Add</button>'
+        +'</div>'
+      +'</div>'
+      +'<div class="hpc-body">'
+        +'<p>'+h.why+'</p>'
+        +'<p style="margin-top:6px;font-size:.78rem;color:var(--text3)">&#9201; '+h.duration+' &nbsp;&#127775; Best time: '+h.time+'</p>'
+      +'</div>'
+    +'</div>';
+  }).join("");
+
+  document.getElementById("planOutput").innerHTML=html;
+}
+
+async function addHabit(btn){
+  if(btn.classList.contains("added"))return;
+  var title=btn.dataset.title;
+  var cat=btn.dataset.cat;
+  try{
+    var res=await fetch("http://localhost:5000/api/habits",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({title:title,category:cat})});
+    if(res.ok){btn.textContent="Added ✓";btn.classList.add("added");showToast(title+" added to your habits!");}
+    else showToast("Could not add habit","error");
+  }catch(e){showToast("Server error","error");}
+}
+
+(function(){var th=localStorage.getItem("theme")||"dark";var b=document.getElementById("themeToggleBtn");if(b)b.textContent=th==="dark"?"Light":"Dark";})();
+</script>
+</body></html><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><title>Habit Planner | HabitFlow+</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<link rel="stylesheet" href="css/style.css"/>
+<style>
+.planner-layout{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:768px){.planner-layout{grid-template-columns:1fr}}
+.goal-tag{display:inline-block;padding:7px 16px;border-radius:20px;border:1.5px solid var(--border);font-size:.82rem;font-weight:600;cursor:pointer;transition:all var(--transition);color:var(--text2);margin:4px}
+.goal-tag:hover{border-color:var(--primary);color:var(--primary)}
+.goal-tag.sel{background:var(--primary);border-color:var(--primary);color:#fff}
+.habit-plan-card{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:12px;transition:all var(--transition)}
+.habit-plan-card:hover{border-color:rgba(108,99,255,.35);transform:translateX(3px)}
+.hpc-head{padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+.hpc-body{padding:12px 16px;font-size:.84rem;color:var(--text2);line-height:1.6}
+.hpc-tag{font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:20px;background:rgba(108,99,255,.1);color:#9b93ff;border:1px solid rgba(108,99,255,.2)}
+.add-habit-btn{padding:6px 14px;background:rgba(0,229,160,.1);border:1px solid rgba(0,229,160,.25);border-radius:var(--radius-sm);color:var(--accent);font-size:.78rem;font-weight:700;cursor:pointer;transition:all var(--transition)}
+.add-habit-btn:hover{background:rgba(0,229,160,.2)}
+.add-habit-btn.added{opacity:.5;cursor:default}
+.gen-btn{width:100%;padding:14px;font-size:1rem;font-weight:700;background:linear-gradient(135deg,var(--primary),var(--accent));border:none;border-radius:var(--radius);color:#fff;cursor:pointer;transition:all var(--transition);margin-top:12px}
+.gen-btn:hover{opacity:.9;transform:translateY(-1px)}
+.gen-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.loading-plan{text-align:center;padding:40px;color:var(--text3)}
+.spin{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:sp 0.8s linear infinite;margin:0 auto 12px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.plan-summary{background:linear-gradient(135deg,rgba(108,99,255,.12),rgba(0,229,160,.06));border:1px solid rgba(108,99,255,.2);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+.week-badge{display:inline-block;background:var(--primary);color:#fff;border-radius:20px;padding:3px 12px;font-size:.75rem;font-weight:700;margin-bottom:8px}
+</style>
+</head>
+<body>
+<script src="js/app.js"></script>
+<script src="js/translations.js"></script>
+<script>var token=requireAuth();</script>
+<header class="navbar">
+  <div class="logo">HabitFlow+</div>
+  <div class="menu-icon" onclick="toggleMenu()">&#9776;</div>
+<nav class="nav-links" id="navLinks">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="analytics.html">Analytics</a>
+    <div class="nav-dropdown">
+      <button class="nav-dropdown-btn" onclick="toggleDropdown('featDropdown')">Features <span class="chevron">&#9660;</span></button>
+      <div class="dropdown-menu" id="featDropdown">
+        <span class="dropdown-section-label">Track</span>
+        <a href="calendar.html">&#128197; Calendar</a>
+        <a href="journal.html">&#128221; Daily Journal</a>
+        <a href="photo.html">&#128248; Photo Proof</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">Productivity</span>
+        <a href="timer.html">&#9201; Focus Timer</a>
+        <a href="routines.html">&#127774; Routines</a>
+        <a href="challenges.html">&#129309; Challenges</a>
+        <a href="boss.html">&#128122; Boss Battle</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">AI Features</span>
+        <a href="coach.html">&#129302; Habit Coach</a>
+        <a href="planner.html">&#127775; Habit Planner</a>
+        <a href="suggest.html">&#129504; AI Suggestions</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">Insights</span>
+        <a href="leaderboard.html">&#127942; Leaderboard</a>
+        <a href="report.html">&#128202; Weekly Report</a>
+        <a href="roadmap.html">&#128506; Roadmap</a>
+        <a href="partner.html">&#129309; Accountability</a>
+      </div>
+    </div>
+    <a href="profile.html">Profile</a>
+    <button class="theme-toggle" id="themeToggleBtn" onclick="toggleDarkMode()">&#9728;&#65039; Light</button>
+    <a href="#" onclick="logout()" style="color:var(--warn);" id="logoutLink">Logout</a>
+  </nav>
+</header>
+<div class="container-wide" style="padding-top:20px">
+  <div class="page-header" style="margin-bottom:16px">
+    <h1>&#127775; AI Habit Plan Generator</h1>
+    <p>Tell the AI your goal and it builds a full personalised habit plan for you</p>
+  </div>
+  <div class="planner-layout">
+    <div>
+      <div class="card" style="margin-bottom:20px">
+        <h3 style="margin-bottom:16px">&#127919; What is your main goal?</h3>
+        <div id="goalTags">
+          <span class="goal-tag" data-goal="Lose weight and get fit">&#127939; Lose weight &amp; get fit</span>
+          <span class="goal-tag" data-goal="Study better and ace my exams">&#128218; Ace my exams</span>
+          <span class="goal-tag" data-goal="Build mental strength and reduce stress">&#129504; Reduce stress</span>
+          <span class="goal-tag" data-goal="Be more productive and stop procrastinating">&#9889; Stop procrastinating</span>
+          <span class="goal-tag" data-goal="Improve my health and energy levels">&#127822; Improve health &amp; energy</span>
+          <span class="goal-tag" data-goal="Build better sleep habits">&#127774; Better sleep</span>
+          <span class="goal-tag" data-goal="Learn a new skill or hobby">&#127381; Learn a new skill</span>
+          <span class="goal-tag" data-goal="Become more consistent and disciplined">&#128170; Build discipline</span>
+        </div>
+        <div class="form-group" style="margin-top:16px">
+          <label>Or describe your own goal</label>
+          <input type="text" id="customGoal" placeholder="e.g. Train for a marathon, become a better coder..."/>
+        </div>
+        <div class="form-group">
+          <label>Plan Duration</label>
+          <select id="planDuration">
+            <option value="1 week">1 Week — Quick Start</option>
+            <option value="30 days" selected>30 Days — Build the habit</option>
+            <option value="3 months">3 Months — Deep transformation</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Daily time available</label>
+          <select id="planTime">
+            <option value="15 minutes">15 minutes — Minimal</option>
+            <option value="30 minutes" selected>30 minutes — Moderate</option>
+            <option value="1 hour">1 hour — Committed</option>
+            <option value="2+ hours">2+ hours — All in</option>
+          </select>
+        </div>
+        <button class="gen-btn" id="genBtn" onclick="generatePlan()">&#9889; Generate My Habit Plan</button>
+      </div>
+    </div>
+    <div>
+      <div id="planOutput">
+        <div class="card" style="text-align:center;padding:48px;color:var(--text3)">
+          <div style="font-size:3rem;margin-bottom:16px">&#127775;</div>
+          <p style="font-size:.9rem">Select your goal on the left and click<br><strong style="color:var(--text)">Generate My Habit Plan</strong> to get a personalised plan from AI</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+var selGoal="";
+document.querySelectorAll(".goal-tag").forEach(function(tag){
+  tag.onclick=function(){
+    document.querySelectorAll(".goal-tag").forEach(function(t){t.classList.remove("sel");});
+    tag.classList.add("sel");
+    selGoal=tag.dataset.goal;
+    document.getElementById("customGoal").value="";
+  };
+});
+
+async function generatePlan(){
+  var goal=document.getElementById("customGoal").value.trim()||selGoal;
+  if(!goal){showToast("Please select or type a goal first","error");return;}
+  var duration=document.getElementById("planDuration").value;
+  var time=document.getElementById("planTime").value;
+
+  document.getElementById("planOutput").innerHTML='<div class="loading-plan"><div class="spin"></div><p>Building your personalised habit plan...</p></div>';
+  document.getElementById("genBtn").disabled=true;
+
+  var prompt="Create a detailed habit plan for someone whose goal is: "+goal+". Duration: "+duration+". Daily time available: "+time+". Return ONLY valid JSON with this structure: {title, summary, weeklyTheme, habits:[{title, category (Health/Study/Fitness/Productivity/General), duration, why, difficulty (easy/medium/hard), time}]}. Include 5-7 habits. No markdown, no extra text, just the JSON object.";
+
+  try{
+    var res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,messages:[{role:"user",content:prompt}]})});
+    var data=await res.json();
+    var raw=data.content&&data.content[0]?data.content[0].text:"";
+    var clean=raw.replace(/```json|```/g,"").trim();
+    var plan=JSON.parse(clean);
+    renderPlan(plan,goal,duration);
+  }catch(e){
+    document.getElementById("planOutput").innerHTML='<div class="card" style="text-align:center;padding:32px;color:var(--text3)"><p>Could not generate plan. Make sure the app is connected to the internet.</p></div>';
+  }
+  document.getElementById("genBtn").disabled=false;
+}
+
+function renderPlan(plan,goal,duration){
+  var diffColor={easy:"var(--accent)",medium:"#ffba26",hard:"#ff7b7b"};
+  var html='<div class="plan-summary">'
+    +'<div class="week-badge">&#127775; '+duration+' Plan</div>'
+    +'<h3 style="margin-bottom:8px">'+plan.title+'</h3>'
+    +'<p style="font-size:.87rem;color:var(--text2)">'+plan.summary+'</p>'
+    +'<p style="font-size:.82rem;margin-top:10px;color:var(--text3)"><strong style="color:var(--text)">Week 1 focus:</strong> '+plan.weeklyTheme+'</p>'
+    +'</div>';
+
+  html+=plan.habits.map(function(h){
+    var cat=h.category||"General";
+    var dc=diffColor[h.difficulty]||"#8a9ec8";
+    return '<div class="habit-plan-card">'
+      +'<div class="hpc-head">'
+        +'<div>'
+          +'<span style="font-weight:700;font-size:.9rem">'+h.title+'</span>'
+          +'<span class="hpc-tag" style="margin-left:8px">'+cat+'</span>'
+        +'</div>'
+        +'<div style="display:flex;align-items:center;gap:8px">'
+          +'<span style="font-size:.75rem;font-weight:700;color:'+dc+'">'+h.difficulty+'</span>'
+          +'<button class="add-habit-btn" data-title="'+h.title+'" data-cat="'+cat+'" onclick="addHabit(this)">+ Add</button>'
+        +'</div>'
+      +'</div>'
+      +'<div class="hpc-body">'
+        +'<p>'+h.why+'</p>'
+        +'<p style="margin-top:6px;font-size:.78rem;color:var(--text3)">&#9201; '+h.duration+' &nbsp;&#127775; Best time: '+h.time+'</p>'
+      +'</div>'
+    +'</div>';
+  }).join("");
+
+  document.getElementById("planOutput").innerHTML=html;
+}
+
+async function addHabit(btn){
+  if(btn.classList.contains("added"))return;
+  var title=btn.dataset.title;
+  var cat=btn.dataset.cat;
+  try{
+    var res=await fetch("http://localhost:5000/api/habits",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({title:title,category:cat})});
+    if(res.ok){btn.textContent="Added ✓";btn.classList.add("added");showToast(title+" added to your habits!");}
+    else showToast("Could not add habit","error");
+  }catch(e){showToast("Server error","error");}
+}
+
+(function(){var th=localStorage.getItem("theme")||"dark";var b=document.getElementById("themeToggleBtn");if(b)b.textContent=th==="dark"?"Light":"Dark";})();
+</script>
+</body></html>

@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Routines | HabitFlow+</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    .routine-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px,1fr)); gap: 20px; }
+
+    .routine-card {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
+      transition: all var(--transition);
+    }
+    .routine-card:hover { border-color: rgba(108,99,255,0.3); }
+
+    .routine-header {
+      padding: 16px 20px; display: flex; justify-content: space-between;
+      align-items: center; border-bottom: 1px solid var(--border);
+    }
+
+    .routine-badge {
+      font-size: 0.75rem; font-weight: 700; padding: 3px 10px;
+      border-radius: 20px; text-transform: uppercase; letter-spacing: 0.05em;
+    }
+
+    .routine-am { background: rgba(255,186,38,0.15); color: #ffba26; border: 1px solid rgba(255,186,38,0.3); }
+    .routine-pm { background: rgba(108,99,255,0.15); color: #9b93ff; border: 1px solid rgba(108,99,255,0.3); }
+
+    .routine-habits { padding: 14px 20px; }
+
+    .routine-habit-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 9px 0; border-bottom: 1px solid var(--border);
+    }
+    .routine-habit-item:last-child { border-bottom: none; }
+
+    .rhab-check {
+      width: 20px; height: 20px; border-radius: 50%;
+      border: 2px solid var(--border); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transition: all var(--transition); font-size: 0.7rem;
+    }
+    .rhab-check.done { background: var(--accent); border-color: var(--accent); color: #0f1117; }
+
+    .rhab-title { flex: 1; font-size: 0.88rem; font-weight: 500; color: var(--text); }
+    .rhab-title.done { text-decoration: line-through; opacity: 0.5; }
+
+    .routine-footer {
+      padding: 12px 20px; background: var(--bg3);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .progress-mini { flex: 1; margin: 0 12px; }
+    .progress-mini-track { height: 6px; background: var(--border); border-radius: 6px; overflow: hidden; }
+    .progress-mini-fill  { height: 100%; border-radius: 6px; background: var(--accent); transition: width 0.4s ease; }
+
+    .complete-all-btn {
+      font-size: 0.78rem; font-weight: 700; padding: 5px 12px;
+      background: rgba(0,229,160,0.1); color: var(--accent);
+      border: 1px solid rgba(0,229,160,0.25); border-radius: 20px; cursor: pointer;
+      transition: all var(--transition);
+    }
+    .complete-all-btn:hover { background: rgba(0,229,160,0.2); }
+
+    .no-routine {
+      text-align: center; padding: 60px; color: var(--text3);
+    }
+
+    /* Builder */
+    .builder-section { margin-bottom: 24px; }
+    .habit-checkbox-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px,1fr)); gap: 8px; margin: 12px 0; }
+    .hcb-item {
+      display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+      background: var(--bg3); border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm); cursor: pointer; transition: all var(--transition);
+      font-size: 0.85rem; font-weight: 500;
+    }
+    .hcb-item.selected { border-color: var(--primary); background: rgba(108,99,255,0.1); color: #9b93ff; }
+    .hcb-item input { accent-color: var(--primary); cursor: pointer; }
+  </style>
+</head>
+<body>
+<script src="js/app.js"></script>
+<script src="js/translations.js"></script>
+<script>var token = requireAuth();</script>
+
+<header class="navbar">
+  <div class="logo">HabitFlow+</div>
+  <div class="menu-icon" onclick="toggleMenu()">&#9776;</div>
+        <nav class="nav-links" id="navLinks">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="analytics.html">Analytics</a>
+    <div class="nav-dropdown">
+      <button class="nav-dropdown-btn" onclick="toggleDropdown('featDropdown')">Features <span class="chevron">&#9660;</span></button>
+      <div class="dropdown-menu" id="featDropdown">
+        <span class="dropdown-section-label">Track</span>
+        <a href="calendar.html">&#128197; Calendar</a>
+        <a href="journal.html">&#128221; Daily Journal</a>
+        <a href="photo.html">&#128248; Photo Proof</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">Productivity</span>
+        <a href="timer.html">&#9201; Focus Timer</a>
+        <a href="routines.html">&#127774; Routines</a>
+        <a href="challenges.html">&#129309; Challenges</a>
+        <a href="boss.html">&#128122; Boss Battle</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">AI Features</span>
+        <a href="coach.html">&#129302; Habit Coach</a>
+        <a href="planner.html">&#127775; Habit Planner</a>
+        <a href="suggest.html">&#129504; AI Suggestions</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">Insights</span>
+        <a href="leaderboard.html">&#127942; Leaderboard</a>
+        <a href="report.html">&#128202; Weekly Report</a>
+        <a href="roadmap.html">&#128506; Roadmap</a>
+        <a href="partner.html">&#129309; Accountability</a>
+      </div>
+    </div>
+    <a href="profile.html">Profile</a>
+    <button class="theme-toggle" id="themeToggleBtn" onclick="toggleDarkMode()">&#9728;&#65039; Light</button>
+    <a href="#" onclick="logout()" style="color:var(--warn);" id="logoutLink">Logout</a>
+  </nav>
+</header>
+
+<div class="container">
+  <div class="page-header">
+    <h1>🌙 Morning &amp; Night Routines</h1>
+    <p>Group your habits into AM/PM routines and complete them all at once</p>
+  </div>
+
+  <!-- Build a routine -->
+  <div class="card builder-section">
+    <h3 style="margin-bottom:16px;">Create a Routine</h3>
+
+    <div style="display:grid;grid-template-columns:1fr auto;gap:10px;margin-bottom:14px;align-items:end;">
+      <div class="form-group" style="margin:0">
+        <label>Routine Name</label>
+        <input type="text" id="routineName" placeholder="e.g. Morning Power Hour"/>
+      </div>
+      <div class="form-group" style="margin:0">
+        <label>Type</label>
+        <select id="routineType">
+          <option value="AM">🌅 Morning (AM)</option>
+          <option value="PM">🌙 Evening (PM)</option>
+        </select>
+      </div>
+    </div>
+
+    <label class="form-group" style="font-size:0.82rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.05em;">
+      Select Habits
+    </label>
+    <div class="habit-checkbox-grid" id="habitCheckboxGrid">
+      <p style="color:var(--text3);font-size:0.88rem;">Loading habits...</p>
+    </div>
+
+    <button class="btn btn-primary" onclick="createRoutine()" style="margin-top:8px;">+ Create Routine</button>
+  </div>
+
+  <!-- Routines display -->
+  <p class="section-title">Your Routines</p>
+  <div class="routine-grid" id="routineGrid">
+    <div class="no-routine">
+      <div style="font-size:2.5rem;margin-bottom:12px">🌅</div>
+      <p>No routines yet. Build your first one above!</p>
+    </div>
+  </div>
+</div>
+
+<script>
+var allHabits = [];
+var selectedHabits = new Set();
+
+async function loadHabits() {
+  try {
+    var res = await fetch('http://localhost:5000/api/habits', {
+      headers: { Authorization: 'Bearer ' + token }
+    });
+    allHabits = await res.json();
+    renderHabitCheckboxes();
+    renderRoutines();
+  } catch(e) { showToast('Could not load habits', 'error'); }
+}
+
+function renderHabitCheckboxes() {
+  var grid = document.getElementById('habitCheckboxGrid');
+  if (!allHabits.length) {
+    grid.innerHTML = '<p style="color:var(--text3)">No habits yet. <a href="dashboard.html">Add some first!</a></p>';
+    return;
+  }
+  grid.innerHTML = allHabits.map(function(h) {
+    return '<div class="hcb-item" id="hcb-'+h._id+'" onclick="toggleHabitSel(\''+h._id+'\')">' +
+      '<input type="checkbox" id="chk-'+h._id+'" onclick="event.stopPropagation();toggleHabitSel(\''+h._id+'\')">' +
+      (CATEGORY_ICONS[h.category]||'✨') + ' ' + h.title +
+    '</div>';
+  }).join('');
+}
+
+function toggleHabitSel(id) {
+  if (selectedHabits.has(id)) selectedHabits.delete(id);
+  else selectedHabits.add(id);
+  allHabits.forEach(function(h) {
+    var el = document.getElementById('hcb-'+h._id);
+    var cb = document.getElementById('chk-'+h._id);
+    if (!el || !cb) return;
+    if (selectedHabits.has(h._id)) { el.classList.add('selected'); cb.checked = true; }
+    else { el.classList.remove('selected'); cb.checked = false; }
+  });
+}
+
+function createRoutine() {
+  var name = document.getElementById('routineName').value.trim();
+  var type = document.getElementById('routineType').value;
+  if (!name) { showToast('Please enter a routine name', 'error'); return; }
+  if (selectedHabits.size === 0) { showToast('Please select at least one habit', 'error'); return; }
+
+  var routines = JSON.parse(localStorage.getItem('routines') || '[]');
+  routines.push({
+    id: Date.now(),
+    name: name,
+    type: type,
+    habitIds: Array.from(selectedHabits),
+    completedDates: {}
+  });
+  localStorage.setItem('routines', JSON.stringify(routines));
+
+  document.getElementById('routineName').value = '';
+  selectedHabits.clear();
+  renderHabitCheckboxes();
+  renderRoutines();
+  showToast('Routine created! 🌅');
+}
+
+function renderRoutines() {
+  var grid = document.getElementById('routineGrid');
+  var routines = JSON.parse(localStorage.getItem('routines') || '[]');
+  var today = new Date().toISOString().split('T')[0];
+
+  if (!routines.length) {
+    grid.innerHTML = '<div class="no-routine"><div style="font-size:2.5rem;margin-bottom:12px">🌅</div><p>No routines yet. Build your first one above!</p></div>';
+    return;
+  }
+
+  grid.innerHTML = routines.map(function(r) {
+    var habits = allHabits.filter(function(h){ return r.habitIds.indexOf(h._id) >= 0; });
+    var doneIds = (r.completedDates && r.completedDates[today]) ? r.completedDates[today] : [];
+    var doneCount = doneIds.length;
+    var pct = habits.length > 0 ? Math.round((doneCount / habits.length) * 100) : 0;
+
+    var habitsHtml = habits.map(function(h) {
+      var done = doneIds.indexOf(h._id) >= 0;
+      return '<div class="routine-habit-item">' +
+        '<div class="rhab-check ' + (done?'done':'') + '" onclick="toggleRoutineHabit('+r.id+',\''+h._id+'\')">' +
+          (done ? '✓' : '') +
+        '</div>' +
+        '<span class="rhab-title ' + (done?'done':'') + '">' + (CATEGORY_ICONS[h.category]||'✨') + ' ' + h.title + '</span>' +
+      '</div>';
+    }).join('');
+
+    return '<div class="routine-card">' +
+      '<div class="routine-header">' +
+        '<div>' +
+          '<h3 style="margin-bottom:4px;">' + r.name + '</h3>' +
+          '<span style="font-size:0.78rem;color:var(--text3);">' + habits.length + ' habits</span>' +
+        '</div>' +
+        '<div style="display:flex;gap:8px;align-items:center;">' +
+          '<span class="routine-badge routine-' + r.type.toLowerCase() + '">' + (r.type==='AM'?'🌅':'🌙') + ' ' + r.type + '</span>' +
+          '<button onclick="deleteRoutine('+r.id+')" style="background:transparent;border:none;color:var(--text3);cursor:pointer;font-size:1rem;" title="Delete">✕</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="routine-habits">' + habitsHtml + '</div>' +
+      '<div class="routine-footer">' +
+        '<span style="font-size:0.8rem;color:var(--text2);">' + doneCount + '/' + habits.length + '</span>' +
+        '<div class="progress-mini"><div class="progress-mini-track"><div class="progress-mini-fill" style="width:'+pct+'%"></div></div></div>' +
+        (doneCount < habits.length
+          ? '<button class="complete-all-btn" onclick="completeAll('+r.id+')">Complete All ✓</button>'
+          : '<span style="color:var(--accent);font-size:0.82rem;font-weight:700;">✓ Done!</span>') +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function toggleRoutineHabit(routineId, habitId) {
+  var routines = JSON.parse(localStorage.getItem('routines') || '[]');
+  var today = new Date().toISOString().split('T')[0];
+  var r = routines.find(function(r){ return r.id === routineId; });
+  if (!r) return;
+  if (!r.completedDates) r.completedDates = {};
+  if (!r.completedDates[today]) r.completedDates[today] = [];
+  var idx = r.completedDates[today].indexOf(habitId);
+  if (idx >= 0) r.completedDates[today].splice(idx, 1);
+  else r.completedDates[today].push(habitId);
+  localStorage.setItem('routines', JSON.stringify(routines));
+  renderRoutines();
+}
+
+function completeAll(routineId) {
+  var routines = JSON.parse(localStorage.getItem('routines') || '[]');
+  var today = new Date().toISOString().split('T')[0];
+  var r = routines.find(function(r){ return r.id === routineId; });
+  if (!r) return;
+  if (!r.completedDates) r.completedDates = {};
+  r.completedDates[today] = r.habitIds.slice();
+  localStorage.setItem('routines', JSON.stringify(routines));
+  showToast('Routine completed! 🎉');
+  renderRoutines();
+}
+
+function deleteRoutine(id) {
+  if (!confirm('Delete this routine?')) return;
+  var routines = JSON.parse(localStorage.getItem('routines') || '[]');
+  routines = routines.filter(function(r){ return r.id !== id; });
+  localStorage.setItem('routines', JSON.stringify(routines));
+  renderRoutines();
+  showToast('Routine deleted');
+}
+
+(function(){
+  var theme = localStorage.getItem('theme') || 'dark';
+  var btn = document.getElementById('themeToggleBtn');
+  if (btn) btn.textContent = theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+})();
+
+loadHabits();
+</script>
+</body>
+</html>

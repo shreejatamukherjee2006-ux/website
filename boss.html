@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><title>Boss Battle | HabitFlow+</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<link rel="stylesheet" href="css/style.css"/>
+<style>
+.boss-arena{background:linear-gradient(180deg,rgba(255,107,107,.08) 0%,transparent 60%);border:1px solid rgba(255,107,107,.2);border-radius:var(--radius);padding:28px;text-align:center;margin-bottom:24px;position:relative;overflow:hidden}
+.boss-arena::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(255,107,107,.1),transparent 70%);pointer-events:none}
+.boss-sprite{font-size:5rem;margin-bottom:10px;display:block;animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.boss-name{font-size:1.5rem;font-weight:800;color:#ff7b7b;margin-bottom:4px}
+.boss-desc{font-size:.87rem;color:var(--text2);margin-bottom:20px}
+.hp-bar-wrap{max-width:480px;margin:0 auto}
+.hp-label{display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:6px}
+.hp-label .hp-name{color:#ff7b7b;font-weight:700}
+.hp-track{height:20px;background:var(--bg3);border-radius:20px;overflow:hidden;border:1px solid var(--border)}
+.hp-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#ff7b7b,#ff4444);transition:width 0.8s ease;position:relative}
+.hp-fill::after{content:"";position:absolute;top:3px;left:5px;right:5px;height:5px;background:rgba(255,255,255,.2);border-radius:5px}
+.player-hp-track{height:12px;background:var(--bg3);border-radius:12px;overflow:hidden;border:1px solid var(--border)}
+.player-hp-fill{height:100%;border-radius:12px;background:linear-gradient(90deg,var(--accent),var(--primary));transition:width .6s ease}
+.attack-btn{padding:12px 28px;background:linear-gradient(135deg,#ff7b7b,#ff4444);border:none;border-radius:var(--radius-sm);color:#fff;font-weight:800;font-size:.95rem;cursor:pointer;transition:all var(--transition);box-shadow:0 4px 16px rgba(255,107,107,.3)}
+.attack-btn:hover{transform:scale(1.05);box-shadow:0 6px 24px rgba(255,107,107,.4)}
+.attack-btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.habit-attack-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:20px}
+.ha-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;display:flex;justify-content:space-between;align-items:center;transition:all var(--transition)}
+.ha-card.done{border-color:rgba(0,229,160,.4);background:rgba(0,229,160,.05)}
+.ha-card .dmg{font-size:.75rem;font-weight:700;color:#ffba26}
+.battle-log{max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.log-entry{font-size:.82rem;padding:5px 10px;border-radius:6px;background:var(--bg3);color:var(--text2)}
+.log-entry.player-hit{border-left:3px solid var(--accent);color:var(--text)}
+.log-entry.boss-hit{border-left:3px solid #ff7b7b}
+.log-entry.system{border-left:3px solid var(--primary);color:#9b93ff}
+.reward-banner{background:linear-gradient(135deg,rgba(255,186,38,.15),rgba(108,99,255,.1));border:1px solid rgba(255,186,38,.3);border-radius:var(--radius);padding:28px;text-align:center;display:none}
+.reward-banner h2{font-size:2rem;margin-bottom:8px}
+.boss-roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:16px}
+.boss-card{padding:14px;background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-sm);text-align:center;cursor:pointer;transition:all var(--transition)}
+.boss-card:hover{border-color:rgba(255,107,107,.4);transform:translateY(-2px)}
+.boss-card.current-boss{border-color:#ff7b7b;background:rgba(255,107,107,.06)}
+.boss-card.defeated{opacity:.5;filter:grayscale(1)}
+.boss-card .bicon{font-size:2rem;margin-bottom:6px}
+.boss-card .bname{font-weight:700;font-size:.85rem}
+.boss-card .bstatus{font-size:.72rem;margin-top:4px}
+.stat-row-mini{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+</style>
+</head>
+<body>
+<script src="js/app.js"></script>
+<script src="js/translations.js"></script>
+<script>var token=requireAuth();</script>
+<header class="navbar">
+  <div class="logo">HabitFlow+</div>
+  <div class="menu-icon" onclick="toggleMenu()">&#9776;</div>
+<nav class="nav-links" id="navLinks">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="analytics.html">Analytics</a>
+    <div class="nav-dropdown">
+      <button class="nav-dropdown-btn" onclick="toggleDropdown('featDropdown')">Features <span class="chevron">&#9660;</span></button>
+      <div class="dropdown-menu" id="featDropdown">
+        <span class="dropdown-section-label">Track</span>
+        <a href="calendar.html">&#128197; Calendar</a>
+        <a href="journal.html">&#128221; Daily Journal</a>
+        <a href="photo.html">&#128248; Photo Proof</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">Productivity</span>
+        <a href="timer.html">&#9201; Focus Timer</a>
+        <a href="routines.html">&#127774; Routines</a>
+        <a href="challenges.html">&#129309; Challenges</a>
+        <a href="boss.html">&#128122; Boss Battle</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">AI Features</span>
+        <a href="coach.html">&#129302; Habit Coach</a>
+        <a href="planner.html">&#127775; Habit Planner</a>
+        <a href="suggest.html">&#129504; AI Suggestions</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">Insights</span>
+        <a href="leaderboard.html">&#127942; Leaderboard</a>
+        <a href="report.html">&#128202; Weekly Report</a>
+        <a href="roadmap.html">&#128506; Roadmap</a>
+        <a href="partner.html">&#129309; Accountability</a>
+      </div>
+    </div>
+    <a href="profile.html">Profile</a>
+    <button class="theme-toggle" id="themeToggleBtn" onclick="toggleDarkMode()">&#9728;&#65039; Light</button>
+    <a href="#" onclick="logout()" style="color:var(--warn);" id="logoutLink">Logout</a>
+  </nav>
+</header>
+<div class="container-wide" style="padding-top:20px">
+  <div class="page-header" style="margin-bottom:16px">
+    <h1>&#128122; Boss Battle Mode</h1>
+    <p>Complete habits to attack the weekly boss. Miss habits and the boss attacks you!</p>
+  </div>
+
+  <div class="stat-row-mini">
+    <div class="stat-card"><span class="stat-label">Bosses Defeated</span><span class="stat-value" id="statDefeated">0</span></div>
+    <div class="stat-card"><span class="stat-label">Total Damage</span><span class="stat-value" id="statDmg">0</span></div>
+    <div class="stat-card"><span class="stat-label">Player Level</span><span class="stat-value" id="statLvl">1&#11088;</span></div>
+    <div class="stat-card"><span class="stat-label">Streak Bonus</span><span class="stat-value" id="statBonus">x1.0</span></div>
+  </div>
+
+  <div id="rewardBanner" class="reward-banner">
+    <div id="rewardEmoji" style="font-size:3rem;margin-bottom:8px">&#127881;</div>
+    <h2 id="rewardTitle">Boss Defeated!</h2>
+    <p id="rewardMsg" style="color:var(--text2);font-size:.9rem;margin-bottom:16px"></p>
+    <button class="btn btn-primary" onclick="nextBoss()">Fight Next Boss &#10148;</button>
+  </div>
+
+  <div id="battleArena">
+    <div class="boss-arena" id="bossArena">
+      <span class="boss-sprite" id="bossSprite">&#128122;</span>
+      <div class="boss-name" id="bossName">Loading...</div>
+      <div class="boss-desc" id="bossDesc"></div>
+      <div class="hp-bar-wrap">
+        <div class="hp-label">
+          <span class="hp-name" id="bossHpLabel">HP: 0/0</span>
+          <span style="color:var(--text3);font-size:.78rem" id="bossWeakness"></span>
+        </div>
+        <div class="hp-track"><div class="hp-fill" id="bossHpBar" style="width:100%"></div></div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <h3>&#9876; Your Attacks (Habits)</h3>
+          <span style="font-size:.78rem;color:var(--text3)" id="todayCount">0/0 done today</span>
+        </div>
+        <p style="font-size:.8rem;color:var(--text3);margin-bottom:12px">Complete habits to deal damage. Each completion is an attack!</p>
+        <div class="habit-attack-grid" id="habitGrid"></div>
+        <button class="attack-btn" id="attackBtn" onclick="launchAttack()" style="width:100%">&#9876; Attack with Today's Habits!</button>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <h3>&#128737; Your HP</h3>
+          <span style="font-weight:700;color:var(--accent)" id="playerHpLabel">100/100</span>
+        </div>
+        <div class="player-hp-track" style="margin-bottom:16px">
+          <div class="player-hp-fill" id="playerHpBar" style="width:100%"></div>
+        </div>
+        <div style="font-size:.8rem;color:var(--text3);margin-bottom:14px">Miss habits and the boss attacks tonight at midnight!</div>
+        <h4 style="margin-bottom:10px">&#128214; Battle Log</h4>
+        <div class="battle-log" id="battleLog">
+          <div class="log-entry system">Battle started! Complete your habits to attack the boss.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:4px">
+    <h3 style="margin-bottom:14px">&#128122; Boss Roster</h3>
+    <div class="boss-roster" id="bossRoster"></div>
+  </div>
+</div>
+
+<script>
+var habits=[];
+var BOSSES=[
+  {id:0,icon:"&#128564;",name:"Weekend Slacker",desc:"Appears every Monday. Feeds on your laziness from the weekend.",hp:100,weakness:"Consistency",xp:50,loot:"Weekend Warrior badge"},
+  {id:1,icon:"&#128513;",name:"The Procrastinator",desc:"The classic villain. Every minute you delay, it grows stronger.",hp:150,weakness:"Productivity habits",xp:80,loot:"Focus Master badge"},
+  {id:2,icon:"&#128127;",name:"Midnight Snacker",desc:"Attacks your health goals when you least expect it.",hp:120,weakness:"Health habits",xp:65,loot:"Healthy Hero badge"},
+  {id:3,icon:"&#129313;",name:"Screen Time Demon",desc:"Steals your study and focus time with endless scrolling.",hp:200,weakness:"Study habits",xp:100,loot:"Screen Slayer badge"},
+  {id:4,icon:"&#128522;",name:"Comfort Zone Monster",desc:"The final boss. It has held you back your whole life.",hp:300,weakness:"All habits",xp:200,loot:"Unstoppable badge"},
+];
+
+var state=JSON.parse(localStorage.getItem("bossState")||"null") || {
+  currentBoss:0, bossHp:BOSSES[0].hp, playerHp:100, defeated:[], totalDmg:0, log:[], lastAttack:null
+};
+
+async function init(){
+  try{var r=await fetch("http://localhost:5000/api/habits",{headers:{Authorization:"Bearer "+token}});habits=await r.json();}catch(e){habits=[];}
+  renderBoss();renderHabits();renderRoster();renderStats2();
+  var log=document.getElementById("battleLog");
+  (state.log||[]).slice(-8).forEach(function(l){addLog(l.text,l.type,true);});
+}
+
+function renderBoss(){
+  var b=BOSSES[state.currentBoss]||BOSSES[0];
+  var pct=Math.max(0,(state.bossHp/b.hp)*100);
+  document.getElementById("bossSprite").innerHTML=b.icon;
+  document.getElementById("bossName").textContent=b.name;
+  document.getElementById("bossDesc").textContent=b.desc;
+  document.getElementById("bossHpLabel").textContent="HP: "+Math.max(0,state.bossHp)+"/"+b.hp;
+  document.getElementById("bossHpBar").style.width=pct+"%";
+  document.getElementById("bossWeakness").textContent="Weakness: "+b.weakness;
+}
+
+function renderHabits(){
+  var today=new Date().toISOString().split("T")[0];
+  var grid=document.getElementById("habitGrid");
+  if(!habits.length){grid.innerHTML='<p style="color:var(--text3);font-size:.85rem">No habits yet! <a href="dashboard.html">Add some</a> to start fighting.</p>';return;}
+  var done=habits.filter(function(h){return (h.completedDates||[]).indexOf(today)>=0;}).length;
+  document.getElementById("todayCount").textContent=done+"/"+habits.length+" done today";
+  grid.innerHTML=habits.map(function(h){
+    var isDone=(h.completedDates||[]).indexOf(today)>=0;
+    var dmg=isDone?calcDmg(h):0;
+    return '<div class="ha-card '+(isDone?"done":"")+'"><span style="font-size:.85rem">'+(isDone?"&#10003; ":"")+h.title+'</span><span class="dmg">'+(isDone?"+"+dmg+" dmg":"missed")+'</span></div>';
+  }).join("");
+}
+
+function calcDmg(h){
+  var base=10;
+  var streak=h.streak||0;
+  var bonus=1+Math.min(streak*0.1,1.0);
+  return Math.round(base*bonus);
+}
+
+function launchAttack(){
+  var today=new Date().toISOString().split("T")[0];
+  if(state.lastAttack===today){showToast("You already attacked today! Come back tomorrow.","error");return;}
+  var doneHabits=habits.filter(function(h){return (h.completedDates||[]).indexOf(today)>=0;});
+  if(!doneHabits.length){showToast("Complete at least one habit first!","error");return;}
+  var totalDmg=doneHabits.reduce(function(s,h){return s+calcDmg(h);},0);
+  state.bossHp=Math.max(0,state.bossHp-totalDmg);
+  state.totalDmg+=totalDmg;
+  state.lastAttack=today;
+  addLog("You attacked with "+doneHabits.length+" habits for "+totalDmg+" damage!","player-hit",false);
+  var b=BOSSES[state.currentBoss];
+  if(doneHabits.length<habits.length){
+    var missed=habits.length-doneHabits.length;
+    var bossDmg=missed*8;
+    state.playerHp=Math.max(0,state.playerHp-bossDmg);
+    addLog(b.name+" counter-attacked for "+bossDmg+" damage ("+missed+" missed habits)!","boss-hit",false);
+  }
+  saveState();
+  renderBoss();renderHabits();renderStats2();
+  updatePlayerHp();
+  if(state.bossHp<=0){setTimeout(showVictory,500);}
+}
+
+function updatePlayerHp(){
+  var pct=Math.max(0,state.playerHp);
+  document.getElementById("playerHpBar").style.width=pct+"%";
+  document.getElementById("playerHpLabel").textContent=state.playerHp+"/100";
+}
+
+function showVictory(){
+  var b=BOSSES[state.currentBoss];
+  document.getElementById("battleArena").style.display="none";
+  var banner=document.getElementById("rewardBanner");
+  banner.style.display="block";
+  document.getElementById("rewardEmoji").textContent="&#127881;";
+  document.getElementById("rewardTitle").textContent=b.name+" Defeated!";
+  document.getElementById("rewardMsg").textContent="You earned "+b.xp+" XP and unlocked: "+b.loot+". Incredible work!";
+  state.defeated.push(state.currentBoss);
+  addLog("VICTORY! "+b.name+" has been defeated! You earned "+b.xp+" XP!","system",false);
+  saveState();renderRoster();renderStats2();
+  showToast("Boss defeated! +"+b.xp+" XP earned!");
+}
+
+function nextBoss(){
+  if(state.currentBoss<BOSSES.length-1){
+    state.currentBoss++;
+    state.bossHp=BOSSES[state.currentBoss].hp;
+    state.playerHp=100;
+    state.lastAttack=null;
+    saveState();
+  }
+  document.getElementById("battleArena").style.display="block";
+  document.getElementById("rewardBanner").style.display="none";
+  renderBoss();renderHabits();renderRoster();renderStats2();updatePlayerHp();
+  addLog("New boss appeared: "+BOSSES[state.currentBoss].name+"! Prepare for battle!","system",false);
+}
+
+function renderRoster(){
+  document.getElementById("bossRoster").innerHTML=BOSSES.map(function(b,i){
+    var isDefeated=state.defeated.indexOf(i)>=0;
+    var isCurrent=i===state.currentBoss&&!isDefeated;
+    return '<div class="boss-card '+(isCurrent?"current-boss":isDefeated?"defeated":"")+'">'
+      +'<div class="bicon">'+b.icon+'</div>'
+      +'<div class="bname">'+b.name+'</div>'
+      +'<div class="bstatus" style="color:'+(isDefeated?"var(--accent)":isCurrent?"#ff7b7b":"var(--text3)")+'">'+( isDefeated?"&#10003; Defeated":isCurrent?"&#128293; Current Boss":"&#128274; Locked")+'</div>'
+      +'<div style="font-size:.72rem;color:var(--text3);margin-top:4px">'+b.xp+' XP reward</div>'
+    +'</div>';
+  }).join("");
+}
+
+function renderStats2(){
+  var lvl=Math.floor(state.totalDmg/100)+1;
+  var streak=habits.reduce(function(m,h){return Math.max(m,h.streak||0);},0);
+  var bonus=(1+Math.min(streak*0.1,1.0)).toFixed(1);
+  document.getElementById("statDefeated").textContent=state.defeated.length;
+  document.getElementById("statDmg").textContent=state.totalDmg;
+  document.getElementById("statLvl").textContent=lvl+"&#11088;";
+  document.getElementById("statBonus").textContent="x"+bonus;
+}
+
+function addLog(text,type,silent){
+  if(!silent)state.log.push({text:text,type:type});
+  var el=document.getElementById("battleLog");
+  var d=document.createElement("div");
+  d.className="log-entry "+type;
+  d.textContent=text;
+  el.appendChild(d);
+  el.scrollTop=el.scrollHeight;
+}
+
+function saveState(){localStorage.setItem("bossState",JSON.stringify(state));}
+
+(function(){var th=localStorage.getItem("theme")||"dark";var b=document.getElementById("themeToggleBtn");if(b)b.textContent=th==="dark"?"Light":"Dark";updatePlayerHp();})();
+init();
+</script>
+</body></html>

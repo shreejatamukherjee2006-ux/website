@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Calendar | HabitFlow+</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .month-nav {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .month-nav h2 {
+      min-width: 190px;
+      text-align: center;
+      font-size: 1.2rem;
+    }
+
+    .nav-btn {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      width: 36px; height: 36px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: all var(--transition);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .nav-btn:hover { background: var(--primary); border-color: var(--primary); color: white; }
+
+    .habit-filter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .habit-pill {
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1.5px solid var(--border);
+      color: var(--text2);
+      background: transparent;
+      transition: all var(--transition);
+    }
+
+    .habit-pill.active {
+      border-color: var(--primary);
+      background: rgba(108,99,255,0.15);
+      color: #9b93ff;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+
+    .day-label {
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text3);
+      padding: 6px 0 10px;
+    }
+
+    .cal-day {
+      aspect-ratio: 1;
+      border-radius: var(--radius-sm);
+      background: var(--bg3);
+      border: 1.5px solid transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text2);
+      transition: all var(--transition);
+      min-height: 46px;
+      position: relative;
+    }
+
+    .cal-day.other-month { opacity: 0.2; pointer-events: none; }
+
+    .cal-day.today {
+      border-color: var(--primary);
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .cal-day.completed {
+      background: rgba(0,229,160,0.15);
+      border-color: rgba(0,229,160,0.5);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .cal-day.partial {
+      background: rgba(108,99,255,0.12);
+      border-color: rgba(108,99,255,0.3);
+      color: #9b93ff;
+    }
+
+    .cal-day.missed {
+      background: rgba(255,107,107,0.07);
+      border-color: rgba(255,107,107,0.2);
+      color: var(--text3);
+    }
+
+    .dot-row {
+      display: flex;
+      gap: 2px;
+      margin-top: 3px;
+      justify-content: center;
+      flex-wrap: wrap;
+      max-width: 90%;
+    }
+
+    .cdot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .month-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .streak-section { margin-top: 20px; }
+
+    .streak-bar-wrap { margin: 10px 0; }
+
+    .streak-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text2);
+      margin-bottom: 5px;
+    }
+
+    .streak-bar-track {
+      height: 10px;
+      background: var(--bg3);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .streak-bar-fill {
+      height: 100%;
+      border-radius: 10px;
+      transition: width 0.8s ease;
+    }
+
+    .legend {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      font-size: 0.78rem;
+      color: var(--text3);
+    }
+
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+
+    .legend-dot {
+      width: 12px; height: 12px;
+      border-radius: 3px;
+      border: 1.5px solid;
+    }
+  </style>
+</head>
+<body>
+
+<script src="js/app.js"></script>
+<script src="js/translations.js"></script>
+<script>
+  var token = requireAuth();
+</script>
+
+<header class="navbar">
+  <div class="logo">HabitFlow+</div>
+  <div class="menu-icon" onclick="toggleMenu()">&#9776;</div>
+        <nav class="nav-links" id="navLinks">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="analytics.html">Analytics</a>
+    <div class="nav-dropdown">
+      <button class="nav-dropdown-btn" onclick="toggleDropdown('featDropdown')">Features <span class="chevron">&#9660;</span></button>
+      <div class="dropdown-menu" id="featDropdown">
+        <span class="dropdown-section-label">Track</span>
+        <a href="calendar.html">&#128197; Calendar</a>
+        <a href="journal.html">&#128221; Daily Journal</a>
+        <a href="photo.html">&#128248; Photo Proof</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">Productivity</span>
+        <a href="timer.html">&#9201; Focus Timer</a>
+        <a href="routines.html">&#127774; Routines</a>
+        <a href="challenges.html">&#129309; Challenges</a>
+        <a href="boss.html">&#128122; Boss Battle</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">AI Features</span>
+        <a href="coach.html">&#129302; Habit Coach</a>
+        <a href="planner.html">&#127775; Habit Planner</a>
+        <a href="suggest.html">&#129504; AI Suggestions</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">Insights</span>
+        <a href="leaderboard.html">&#127942; Leaderboard</a>
+        <a href="report.html">&#128202; Weekly Report</a>
+        <a href="roadmap.html">&#128506; Roadmap</a>
+        <a href="partner.html">&#129309; Accountability</a>
+      </div>
+    </div>
+    <a href="profile.html">Profile</a>
+    <button class="theme-toggle" id="themeToggleBtn" onclick="toggleDarkMode()">&#9728;&#65039; Light</button>
+    <a href="#" onclick="logout()" style="color:var(--warn);" id="logoutLink">Logout</a>
+  </nav>
+</header>
+
+<div class="container-wide">
+
+  <div class="page-header">
+    <h1>&#128197; Habit Calendar</h1>
+    <p>Track your completions day by day</p>
+  </div>
+
+  <!-- Summary Stats -->
+  <div class="month-summary">
+    <div class="stat-card">
+      <span class="stat-label">Completions</span>
+      <span class="stat-value" id="sumTotal">0</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Perfect Days</span>
+      <span class="stat-value" id="sumPerfect">0</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Month Rate</span>
+      <span class="stat-value" id="sumRate">0%</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Best Streak</span>
+      <span class="stat-value" id="sumStreak">0&#128293;</span>
+    </div>
+  </div>
+
+  <!-- Calendar Card -->
+  <div class="card" style="margin-bottom: 20px;">
+
+    <div class="calendar-header">
+      <div class="month-nav">
+        <button class="nav-btn" onclick="changeMonth(-1)">&#8249;</button>
+        <h2 id="monthLabel">Loading...</h2>
+        <button class="nav-btn" onclick="changeMonth(1)">&#8250;</button>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="goToToday()">Today</button>
+    </div>
+
+    <!-- Habit filter pills -->
+    <div class="habit-filter" id="habitFilter">
+      <button class="habit-pill active" onclick="setHabitFilter('all', this)">All Habits</button>
+    </div>
+
+    <!-- Calendar grid -->
+    <div class="calendar-grid" id="calGrid">
+      <div class="day-label">Mon</div>
+      <div class="day-label">Tue</div>
+      <div class="day-label">Wed</div>
+      <div class="day-label">Thu</div>
+      <div class="day-label">Fri</div>
+      <div class="day-label">Sat</div>
+      <div class="day-label">Sun</div>
+    </div>
+
+    <!-- Legend -->
+    <div class="legend">
+      <div class="legend-item">
+        <div class="legend-dot" style="background:rgba(0,229,160,0.15);border-color:rgba(0,229,160,0.5)"></div>
+        All habits done
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:rgba(108,99,255,0.12);border-color:rgba(108,99,255,0.3)"></div>
+        Partial
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:rgba(255,107,107,0.07);border-color:rgba(255,107,107,0.2)"></div>
+        Missed
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:var(--bg3);border-color:var(--primary)"></div>
+        Today
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Streak bars -->
+  <div class="card streak-section">
+    <p class="section-title" style="margin-top:0;">Habit Streaks</p>
+    <div id="streakBars">
+      <p style="color:var(--text3);font-size:0.88rem;">Loading...</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  var allHabits = [];
+  var currentYear  = new Date().getFullYear();
+  var currentMonth = new Date().getMonth();
+  var activeFilter = 'all';
+
+  var MONTHS = [
+    'January','February','March','April','May','June',
+    'July','August','September','October','November','December'
+  ];
+
+  async function loadHabits() {
+    try {
+      var res = await fetch('http://localhost:5000/api/habits', {
+        headers: { Authorization: 'Bearer ' + token }
+      });
+      if (!res.ok) throw new Error('Failed');
+      allHabits = await res.json();
+      buildFilter();
+      renderCalendar();
+      renderStreakBars();
+    } catch(e) {
+      console.error(e);
+      showToast('Could not load habits — is the server running?', 'error');
+    }
+  }
+
+  function buildFilter() {
+    var el = document.getElementById('habitFilter');
+    el.innerHTML = '<button class="habit-pill active" onclick="setHabitFilter(\'all\',this)">All Habits</button>';
+    allHabits.forEach(function(h) {
+      var s = getCategoryStyle(h.category);
+      var btn = document.createElement('button');
+      btn.className = 'habit-pill';
+      btn.textContent = (CATEGORY_ICONS[h.category] || '✨') + ' ' + h.title;
+      btn.style.borderColor = s.color + '55';
+      btn.style.color = s.color;
+      btn.onclick = function() { setHabitFilter(h._id, btn); };
+      el.appendChild(btn);
+    });
+  }
+
+  function setHabitFilter(id, btn) {
+    activeFilter = id;
+    document.querySelectorAll('.habit-pill').forEach(function(p) { p.classList.remove('active'); });
+    btn.classList.add('active');
+    renderCalendar();
+  }
+
+  function renderCalendar() {
+    var grid = document.getElementById('calGrid');
+
+    // Save and restore day labels
+    var labels = Array.from(grid.querySelectorAll('.day-label'));
+    grid.innerHTML = '';
+    labels.forEach(function(l) { grid.appendChild(l); });
+
+    document.getElementById('monthLabel').textContent = MONTHS[currentMonth] + ' ' + currentYear;
+
+    var habits = activeFilter === 'all' ? allHabits : allHabits.filter(function(h) { return h._id === activeFilter; });
+    var total = habits.length;
+
+    // Build completion map: date -> count
+    var compMap = {};
+    habits.forEach(function(h) {
+      (h.completedDates || []).forEach(function(d) {
+        compMap[d] = (compMap[d] || 0) + 1;
+      });
+    });
+
+    var firstDay  = new Date(currentYear, currentMonth, 1);
+    var startDow  = (firstDay.getDay() + 6) % 7; // Mon = 0
+    var daysInMon = new Date(currentYear, currentMonth + 1, 0).getDate();
+    var daysInPrev = new Date(currentYear, currentMonth, 0).getDate();
+    var todayStr  = new Date().toISOString().split('T')[0];
+
+    var totalComp  = 0;
+    var perfectDays = 0;
+
+    // Previous month padding
+    for (var i = startDow - 1; i >= 0; i--) {
+      var cell = document.createElement('div');
+      cell.className = 'cal-day other-month';
+      cell.textContent = daysInPrev - i;
+      grid.appendChild(cell);
+    }
+
+    // Current month
+    for (var d = 1; d <= daysInMon; d++) {
+      var dateStr = currentYear + '-' +
+        String(currentMonth + 1).padStart(2, '0') + '-' +
+        String(d).padStart(2, '0');
+
+      var count  = compMap[dateStr] || 0;
+      var isPast = dateStr <= todayStr;
+
+      var cell = document.createElement('div');
+      cell.className = 'cal-day';
+      cell.title = dateStr + ': ' + count + '/' + total + ' habits';
+
+      if (dateStr === todayStr) cell.classList.add('today');
+
+      if (count > 0) {
+        totalComp += count;
+        if (total > 0 && count >= total) {
+          cell.classList.add('completed');
+          perfectDays++;
+        } else {
+          cell.classList.add('partial');
+        }
+        var numSpan = document.createElement('span');
+        numSpan.textContent = d;
+        cell.appendChild(numSpan);
+
+        var dotRow = document.createElement('div');
+        dotRow.className = 'dot-row';
+        var dots = Math.min(count, 5);
+        for (var k = 0; k < dots; k++) {
+          var dot = document.createElement('div');
+          dot.className = 'cdot';
+          dotRow.appendChild(dot);
+        }
+        cell.appendChild(dotRow);
+      } else {
+        if (isPast && dateStr !== todayStr && total > 0) {
+          cell.classList.add('missed');
+        }
+        cell.textContent = d;
+      }
+
+      grid.appendChild(cell);
+    }
+
+    // Next month padding
+    var filled = startDow + daysInMon;
+    var remain = filled % 7 === 0 ? 0 : 7 - (filled % 7);
+    for (var n = 1; n <= remain; n++) {
+      var cell = document.createElement('div');
+      cell.className = 'cal-day other-month';
+      cell.textContent = n;
+      grid.appendChild(cell);
+    }
+
+    // Update stats
+    var rate = daysInMon === 0 ? 0 : Math.round((perfectDays / daysInMon) * 100);
+    var best = allHabits.reduce(function(m, h) { return Math.max(m, h.streak || 0); }, 0);
+    document.getElementById('sumTotal').textContent   = totalComp;
+    document.getElementById('sumPerfect').textContent = perfectDays + ' 🌟';
+    document.getElementById('sumRate').textContent    = rate + '%';
+    document.getElementById('sumStreak').textContent  = best + '🔥';
+  }
+
+  function renderStreakBars() {
+    var el = document.getElementById('streakBars');
+    if (!allHabits.length) {
+      el.innerHTML = '<p style="color:var(--text3);font-size:0.88rem;">No habits yet. <a href="dashboard.html">Add some!</a></p>';
+      return;
+    }
+    var maxStreak = allHabits.reduce(function(m, h) { return Math.max(m, h.streak || 0); }, 1);
+    el.innerHTML = allHabits.map(function(h) {
+      var s   = getCategoryStyle(h.category);
+      var pct = maxStreak > 0 ? Math.round(((h.streak || 0) / maxStreak) * 100) : 0;
+      return '<div class="streak-bar-wrap">' +
+        '<div class="streak-bar-label">' +
+          '<span>' + (CATEGORY_ICONS[h.category] || '✨') + ' ' + h.title + '</span>' +
+          '<span style="color:' + s.color + ';font-weight:700;">' + (h.streak || 0) + ' days 🔥</span>' +
+        '</div>' +
+        '<div class="streak-bar-track">' +
+          '<div class="streak-bar-fill" style="width:' + pct + '%;background:linear-gradient(90deg,' + s.color + ',var(--accent));"></div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function changeMonth(dir) {
+    currentMonth += dir;
+    if (currentMonth > 11) { currentMonth = 0;  currentYear++; }
+    if (currentMonth < 0)  { currentMonth = 11; currentYear--; }
+    renderCalendar();
+  }
+
+  function goToToday() {
+    currentYear  = new Date().getFullYear();
+    currentMonth = new Date().getMonth();
+    renderCalendar();
+  }
+
+  // Theme label
+  loadHabits();
+</script>
+
+</body>
+</html>

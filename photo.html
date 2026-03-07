@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Photo Proof | HabitFlow+</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 20px; }
+    .photo-card {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
+      transition: all var(--transition); animation: slideIn 0.3s ease;
+    }
+    .photo-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .photo-img {
+      width: 100%; height: 200px; object-fit: cover;
+      background: var(--bg3); display: block;
+    }
+    .photo-img-placeholder {
+      width: 100%; height: 200px; background: var(--bg3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3rem; color: var(--text3);
+    }
+    .photo-info { padding: 14px 16px; }
+    .photo-habit { font-weight: 700; font-size: 0.92rem; margin-bottom: 4px; }
+    .photo-meta { font-size: 0.78rem; color: var(--text3); display: flex; justify-content: space-between; align-items: center; }
+    .photo-note { font-size: 0.85rem; color: var(--text2); margin-top: 8px; font-style: italic; }
+    .photo-delete {
+      background: transparent; border: none; color: var(--text3);
+      cursor: pointer; font-size: 0.82rem; padding: 2px 6px;
+      border-radius: 4px; transition: color var(--transition);
+    }
+    .photo-delete:hover { color: var(--warn); }
+    .upload-area {
+      border: 2px dashed var(--border); border-radius: var(--radius);
+      padding: 40px 24px; text-align: center; cursor: pointer;
+      transition: all var(--transition); margin-bottom: 8px;
+    }
+    .upload-area:hover, .upload-area.dragover {
+      border-color: var(--primary); background: rgba(108,99,255,0.06);
+    }
+    .upload-icon { font-size: 2.5rem; margin-bottom: 10px; }
+    .upload-area p { font-size: 0.88rem; color: var(--text2); margin: 4px 0; }
+    .preview-img {
+      width: 100%; max-height: 220px; object-fit: cover;
+      border-radius: var(--radius-sm); margin-top: 12px; display: none;
+    }
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px,1fr)); gap: 12px; margin-bottom: 24px; }
+  </style>
+</head>
+<body>
+<script src="js/app.js"></script>
+<script src="js/translations.js"></script>
+<script>const token = requireAuth();</script>
+
+<header class="navbar">
+  <div class="logo">HabitFlow+</div>
+  <div class="menu-icon" onclick="toggleMenu()">☰</div>
+        <nav class="nav-links" id="navLinks">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="analytics.html">Analytics</a>
+    <div class="nav-dropdown">
+      <button class="nav-dropdown-btn" onclick="toggleDropdown('featDropdown')">Features <span class="chevron">&#9660;</span></button>
+      <div class="dropdown-menu" id="featDropdown">
+        <span class="dropdown-section-label">Track</span>
+        <a href="calendar.html">&#128197; Calendar</a>
+        <a href="journal.html">&#128221; Daily Journal</a>
+        <a href="photo.html">&#128248; Photo Proof</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">Productivity</span>
+        <a href="timer.html">&#9201; Focus Timer</a>
+        <a href="routines.html">&#127774; Routines</a>
+        <a href="challenges.html">&#129309; Challenges</a>
+        <a href="boss.html">&#128122; Boss Battle</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">AI Features</span>
+        <a href="coach.html">&#129302; Habit Coach</a>
+        <a href="planner.html">&#127775; Habit Planner</a>
+        <a href="suggest.html">&#129504; AI Suggestions</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">Insights</span>
+        <a href="leaderboard.html">&#127942; Leaderboard</a>
+        <a href="report.html">&#128202; Weekly Report</a>
+        <a href="roadmap.html">&#128506; Roadmap</a>
+        <a href="partner.html">&#129309; Accountability</a>
+      </div>
+    </div>
+    <a href="profile.html">Profile</a>
+    <button class="theme-toggle" id="themeToggleBtn" onclick="toggleDarkMode()">&#9728;&#65039; Light</button>
+    <a href="#" onclick="logout()" style="color:var(--warn);" id="logoutLink">Logout</a>
+  </nav>
+</header>
+
+<div class="container">
+  <div class="page-header">
+    <h1>📸 Photo Proof</h1>
+    <p>Upload photos as proof of completing your habits</p>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card"><span class="stat-label">Total Proofs</span><span class="stat-value" id="statTotal">0</span></div>
+    <div class="stat-card"><span class="stat-label">This Week</span><span class="stat-value" id="statWeek">0</span></div>
+    <div class="stat-card"><span class="stat-label">Habits Covered</span><span class="stat-value" id="statHabits">0</span></div>
+  </div>
+
+  <!-- Upload form -->
+  <div class="card" style="margin-bottom:24px">
+    <h3 style="margin-bottom:20px">Add Photo Proof</h3>
+
+    <div class="form-group">
+      <label>Select Habit</label>
+      <select id="habitSelect">
+        <option value="">Loading habits...</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Upload Photo</label>
+      <div class="upload-area" id="uploadArea" onclick="document.getElementById('photoInput').click()"
+           ondrop="handleDrop(event)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+        <div class="upload-icon">📷</div>
+        <p><strong>Click to upload</strong> or drag and drop</p>
+        <p>JPG, PNG, GIF up to 5MB</p>
+      </div>
+      <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handleFileSelect(event)" />
+      <img id="previewImg" class="preview-img" alt="Preview" />
+    </div>
+
+    <div class="form-group">
+      <label for="photoNote">Caption (optional)</label>
+      <input type="text" id="photoNote" placeholder="e.g. Completed my morning run!" maxlength="100" />
+    </div>
+
+    <button class="btn btn-primary" onclick="savePhoto()">Upload Proof 📸</button>
+    <p id="uploadMsg" class="form-success" style="display:none;margin-top:10px"></p>
+  </div>
+
+  <!-- Gallery -->
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+    <p class="section-title" style="margin:0">Proof Gallery</p>
+    <select id="galleryFilter" onchange="renderGallery()" style="width:auto;padding:6px 12px;font-size:0.82rem">
+      <option value="all">All Habits</option>
+    </select>
+  </div>
+
+  <div class="photo-grid" id="photoGrid">
+    <div class="empty-state">
+      <div class="empty-icon">📷</div>
+      <h3>No photos yet</h3>
+      <p>Upload your first proof above!</p>
+    </div>
+  </div>
+</div>
+
+<script>
+let allHabits = [];
+let selectedFile = null;
+
+async function loadHabits() {
+  try {
+    const res = await fetch("http://localhost:5000/api/habits", {
+      headers: { Authorization: "Bearer " + token }
+    });
+    allHabits = await res.json();
+    populateHabitSelects();
+    renderGallery();
+    updateStats();
+  } catch { showToast("Could not load habits", "error"); }
+}
+
+function populateHabitSelects() {
+  const sel = document.getElementById("habitSelect");
+  const galFilter = document.getElementById("galleryFilter");
+  sel.innerHTML = '<option value="">-- Select a habit --</option>' +
+    allHabits.map(h => '<option value="' + h._id + '">' + (CATEGORY_ICONS[h.category]||"✨") + " " + h.title + '</option>').join("");
+  galFilter.innerHTML = '<option value="all">All Habits</option>' +
+    allHabits.map(h => '<option value="' + h._id + '">' + h.title + '</option>').join("");
+}
+
+function handleFileSelect(e) {
+  const file = e.target.files[0];
+  if (file) processFile(file);
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById("uploadArea").classList.remove("dragover");
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith("image/")) processFile(file);
+  else showToast("Please upload an image file", "error");
+}
+
+function handleDragOver(e) {
+  e.preventDefault();
+  document.getElementById("uploadArea").classList.add("dragover");
+}
+
+function handleDragLeave() {
+  document.getElementById("uploadArea").classList.remove("dragover");
+}
+
+function processFile(file) {
+  if (file.size > 5 * 1024 * 1024) { showToast("File too large. Max 5MB", "error"); return; }
+  selectedFile = file;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = document.getElementById("previewImg");
+    img.src = e.target.result;
+    img.style.display = "block";
+  };
+  reader.readAsDataURL(file);
+}
+
+function savePhoto() {
+  const habitId  = document.getElementById("habitSelect").value;
+  const note     = document.getElementById("photoNote").value.trim();
+  const msgEl    = document.getElementById("uploadMsg");
+
+  if (!habitId)      { showToast("Please select a habit", "error"); return; }
+  if (!selectedFile) { showToast("Please select a photo", "error"); return; }
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const habit = allHabits.find(h => h._id === habitId);
+    const photos = JSON.parse(localStorage.getItem("habitPhotos") || "[]");
+    photos.unshift({
+      id: Date.now(),
+      habitId,
+      habitTitle: habit ? habit.title : "Unknown",
+      habitCategory: habit ? habit.category : "General",
+      note,
+      imageData: e.target.result,
+      date: new Date().toISOString().split("T")[0],
+      createdAt: new Date().toISOString()
+    });
+    localStorage.setItem("habitPhotos", JSON.stringify(photos));
+
+    selectedFile = null;
+    document.getElementById("previewImg").style.display = "none";
+    document.getElementById("previewImg").src = "";
+    document.getElementById("photoInput").value = "";
+    document.getElementById("photoNote").value = "";
+    document.getElementById("habitSelect").value = "";
+
+    msgEl.textContent = "✓ Photo proof saved!";
+    msgEl.style.display = "block";
+    setTimeout(() => { msgEl.style.display = "none"; }, 2500);
+
+    showToast("Photo proof uploaded! 📸");
+    renderGallery();
+    updateStats();
+  };
+  reader.readAsDataURL(selectedFile);
+}
+
+function renderGallery() {
+  const grid = document.getElementById("photoGrid");
+  const filter = document.getElementById("galleryFilter").value;
+  let photos = JSON.parse(localStorage.getItem("habitPhotos") || "[]");
+  if (filter !== "all") photos = photos.filter(p => p.habitId === filter);
+
+  if (!photos.length) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">📷</div><h3>No photos yet</h3><p>Upload your first proof above!</p></div>';
+    return;
+  }
+
+  grid.innerHTML = photos.map((p, i) => {
+    const s = getCategoryStyle(p.habitCategory);
+    return '<div class="photo-card">' +
+      (p.imageData
+        ? '<img class="photo-img" src="' + p.imageData + '" alt="Proof" />'
+        : '<div class="photo-img-placeholder">📷</div>') +
+      '<div class="photo-info">' +
+        '<div class="photo-habit">' + (CATEGORY_ICONS[p.habitCategory]||"✨") + ' ' + p.habitTitle + '</div>' +
+        '<div class="photo-meta">' +
+          '<span style="color:' + s.color + ';font-size:0.75rem;font-weight:600">' + (p.habitCategory || "General") + '</span>' +
+          '<span>' + p.date + '</span>' +
+        '</div>' +
+        (p.note ? '<div class="photo-note">"' + p.note + '"</div>' : '') +
+        '<div style="margin-top:10px;text-align:right"><button class="photo-delete" onclick="deletePhoto(' + p.id + ')">✕ Delete</button></div>' +
+      '</div></div>';
+  }).join("");
+}
+
+function deletePhoto(id) {
+  if (!confirm("Delete this photo?")) return;
+  let photos = JSON.parse(localStorage.getItem("habitPhotos") || "[]");
+  photos = photos.filter(p => p.id !== id);
+  localStorage.setItem("habitPhotos", JSON.stringify(photos));
+  showToast("Photo deleted");
+  renderGallery();
+  updateStats();
+}
+
+function updateStats() {
+  const photos = JSON.parse(localStorage.getItem("habitPhotos") || "[]");
+  const weekAgo = new Date(); weekAgo.setDate(weekAgo.getDate() - 7);
+  const thisWeek = photos.filter(p => new Date(p.createdAt) > weekAgo).length;
+  const uniqueHabits = new Set(photos.map(p => p.habitId)).size;
+  document.getElementById("statTotal").textContent  = photos.length;
+  document.getElementById("statWeek").textContent   = thisWeek;
+  document.getElementById("statHabits").textContent = uniqueHabits;
+}
+
+loadHabits();
+</script>
+</body>
+</html>

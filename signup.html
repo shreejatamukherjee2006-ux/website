@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sign Up | HabitFlow+</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    body { min-height: 100vh; display: flex; flex-direction: column; }
+
+    .auth-layout {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 16px;
+    }
+
+    .form-box {
+      width: 100%;
+      max-width: 420px;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-logo {
+      font-family: var(--font-head);
+      font-size: 1.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 28px;
+      display: block;
+    }
+
+    .form-footer-link {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--text3);
+    }
+
+    .form-footer-link a { color: var(--primary); font-weight: 600; }
+
+    .input-wrapper { position: relative; }
+    .input-wrapper .input-icon {
+      position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+      color: var(--text3); font-size: 0.9rem; pointer-events: none;
+    }
+    .input-wrapper input { padding-left: 36px; }
+
+    /* Password strength */
+    .pw-strength {
+      height: 4px;
+      border-radius: 4px;
+      margin-top: 6px;
+      background: var(--bg3);
+      overflow: hidden;
+    }
+    .pw-strength-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 4px;
+      transition: width 0.3s, background 0.3s;
+    }
+
+    .pw-hint {
+      font-size: 0.76rem;
+      color: var(--text3);
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="logo">HabitFlow+</div>
+  <div class="menu-icon" onclick="toggleMenu()">☰</div>
+            <nav class="nav-links" id="navLinks">
+    <a href="index.html">Home</a>
+    <a href="login.html">Login</a>
+    <a href="signup.html">Sign Up</a>
+  </nav>
+</header>
+
+<div class="auth-layout">
+  <div class="form-box">
+    <span class="form-logo">HabitFlow+</span>
+    <h2>Create your account</h2>
+    <p class="form-subtitle">Start building better habits today</p>
+
+    <div class="form-group">
+      <label for="name">Full Name</label>
+      <div class="input-wrapper">
+        <span class="input-icon">👤</span>
+        <input type="text" id="name" placeholder="Jane Doe" autocomplete="name" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="email">Email</label>
+      <div class="input-wrapper">
+        <span class="input-icon">✉</span>
+        <input type="email" id="email" placeholder="you@example.com" autocomplete="email" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="password">Password</label>
+      <div class="input-wrapper">
+        <span class="input-icon">🔒</span>
+        <input type="password" id="password" placeholder="Min. 6 characters"
+               oninput="checkStrength(this.value)" autocomplete="new-password" />
+      </div>
+      <div class="pw-strength"><div class="pw-strength-bar" id="pwBar"></div></div>
+      <div class="pw-hint" id="pwHint"></div>
+    </div>
+
+    <button class="btn btn-primary btn-full" id="signupBtn" onclick="signup()">
+      Create Account →
+    </button>
+
+    <p id="errorMsg"   class="form-error"   style="display:none;"></p>
+    <p id="successMsg" class="form-success"  style="display:none;"></p>
+
+    <div class="form-footer-link">
+      Already have an account? <a href="login.html">Sign in</a>
+    </div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+function checkStrength(pw) {
+  const bar  = document.getElementById("pwBar");
+  const hint = document.getElementById("pwHint");
+  let score = 0;
+  if (pw.length >= 6)  score++;
+  if (pw.length >= 10) score++;
+  if (/[A-Z]/.test(pw)) score++;
+  if (/[0-9]/.test(pw)) score++;
+  if (/[^A-Za-z0-9]/.test(pw)) score++;
+
+  const levels = [
+    { pct: "0%",   bg: "transparent",    txt: "" },
+    { pct: "25%",  bg: "#ff6b6b",        txt: "Weak" },
+    { pct: "50%",  bg: "#ffa726",        txt: "Fair" },
+    { pct: "75%",  bg: "#ffee58",        txt: "Good" },
+    { pct: "100%", bg: "var(--accent)",  txt: "Strong ✓" },
+  ];
+  const l = levels[Math.min(score, 4)];
+  bar.style.width      = l.pct;
+  bar.style.background = l.bg;
+  hint.textContent     = l.txt;
+  hint.style.color     = l.bg;
+}
+
+async function signup() {
+  const name     = document.getElementById("name").value.trim();
+  const email    = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value.trim();
+  const errEl    = document.getElementById("errorMsg");
+  const sucEl    = document.getElementById("successMsg");
+  const btn      = document.getElementById("signupBtn");
+
+  errEl.style.display = "none";
+  sucEl.style.display = "none";
+
+  if (!name || !email || !password) {
+    errEl.textContent = "⚠ All fields are required.";
+    errEl.style.display = "flex";
+    return;
+  }
+
+  if (password.length < 6) {
+    errEl.textContent = "⚠ Password must be at least 6 characters.";
+    errEl.style.display = "flex";
+    return;
+  }
+
+  btn.textContent = "Creating account…";
+  btn.classList.add("btn-loading");
+
+  try {
+    const res  = await fetch("http://localhost:5000/api/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, email, password })
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      errEl.textContent = "⚠ " + (data.message || "Signup failed.");
+      errEl.style.display = "flex";
+      btn.textContent = "Create Account →";
+      btn.classList.remove("btn-loading");
+      return;
+    }
+
+    sucEl.textContent = "✓ Account created! Redirecting…";
+    sucEl.style.display = "block";
+    setTimeout(() => window.location.href = "login.html", 1400);
+
+  } catch {
+    errEl.textContent = "⚠ Cannot connect to server.";
+    errEl.style.display = "flex";
+    btn.textContent = "Create Account →";
+    btn.classList.remove("btn-loading");
+  }
+}
+</script>
+</body>
+</html>

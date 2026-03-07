@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Journal | HabitFlow+</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .mood-grid { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    .mood-btn {
+      font-size: 1.5rem; background: var(--bg3); border: 2px solid transparent;
+      border-radius: 12px; padding: 8px 14px; cursor: pointer; transition: all var(--transition);
+    }
+    .mood-btn:hover { transform: scale(1.1); }
+    .mood-btn.selected { border-color: var(--primary); background: rgba(108,99,255,0.18); transform: scale(1.15); }
+    .journal-textarea {
+      width: 100%; min-height: 120px; resize: vertical; font-family: var(--font-body);
+      font-size: 0.93rem; line-height: 1.7;
+    }
+    .habit-check-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin: 14px 0; }
+    .habit-check-item {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--bg3); border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm); padding: 10px 14px;
+      cursor: pointer; transition: all var(--transition);
+    }
+    .habit-check-item.checked { border-color: var(--accent); background: rgba(0,229,160,0.08); }
+    .habit-check-item input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+    .habit-check-label { font-size: 0.88rem; font-weight: 500; color: var(--text); }
+    .entry-card {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; margin-bottom: 12px;
+      animation: slideIn 0.3s ease;
+    }
+    .entry-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
+    .entry-date { font-size: 0.78rem; color: var(--text3); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+    .entry-mood { font-size: 1.4rem; }
+    .entry-habits { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .entry-habit-tag {
+      font-size: 0.76rem; font-weight: 600; padding: 3px 10px;
+      border-radius: 20px; background: rgba(0,229,160,0.1); color: var(--accent);
+      border: 1px solid rgba(0,229,160,0.2);
+    }
+    .entry-note { font-size: 0.88rem; color: var(--text2); line-height: 1.6; margin-top: 8px; white-space: pre-wrap; }
+    .delete-entry-btn {
+      background: transparent; border: none; color: var(--text3);
+      cursor: pointer; font-size: 0.85rem; padding: 2px 6px;
+      border-radius: 4px; transition: color var(--transition);
+    }
+    .delete-entry-btn:hover { color: var(--warn); }
+    .no-entries { text-align: center; padding: 40px; color: var(--text3); }
+    .char-count { font-size: 0.76rem; color: var(--text3); text-align: right; margin-top: 4px; }
+  </style>
+</head>
+<body>
+<script src="js/app.js"></script>
+<script src="js/translations.js"></script>
+<script>const token = requireAuth();</script>
+
+<header class="navbar">
+  <div class="logo">HabitFlow+</div>
+  <div class="menu-icon" onclick="toggleMenu()">☰</div>
+        <nav class="nav-links" id="navLinks">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="analytics.html">Analytics</a>
+    <div class="nav-dropdown">
+      <button class="nav-dropdown-btn" onclick="toggleDropdown('featDropdown')">Features <span class="chevron">&#9660;</span></button>
+      <div class="dropdown-menu" id="featDropdown">
+        <span class="dropdown-section-label">Track</span>
+        <a href="calendar.html">&#128197; Calendar</a>
+        <a href="journal.html">&#128221; Daily Journal</a>
+        <a href="photo.html">&#128248; Photo Proof</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">Productivity</span>
+        <a href="timer.html">&#9201; Focus Timer</a>
+        <a href="routines.html">&#127774; Routines</a>
+        <a href="challenges.html">&#129309; Challenges</a>
+        <a href="boss.html">&#128122; Boss Battle</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">AI Features</span>
+        <a href="coach.html">&#129302; Habit Coach</a>
+        <a href="planner.html">&#127775; Habit Planner</a>
+        <a href="suggest.html">&#129504; AI Suggestions</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">Insights</span>
+        <a href="leaderboard.html">&#127942; Leaderboard</a>
+        <a href="report.html">&#128202; Weekly Report</a>
+        <a href="roadmap.html">&#128506; Roadmap</a>
+        <a href="partner.html">&#129309; Accountability</a>
+      </div>
+    </div>
+    <a href="profile.html">Profile</a>
+    <button class="theme-toggle" id="themeToggleBtn" onclick="toggleDarkMode()">&#9728;&#65039; Light</button>
+    <a href="#" onclick="logout()" style="color:var(--warn);" id="logoutLink">Logout</a>
+  </nav>
+</header>
+
+<div class="container">
+  <div class="page-header">
+    <h1>📝 Daily Journal</h1>
+    <p>Reflect on your habits and track your mood</p>
+  </div>
+
+  <!-- New Entry -->
+  <div class="card" style="margin-bottom:24px">
+    <h3 style="margin-bottom:16px">Today's Entry</h3>
+
+    <p class="section-title" style="margin-top:0">How are you feeling?</p>
+    <div class="mood-grid" id="moodGrid">
+      <button class="mood-btn" onclick="selectMood('😊','Happy',this)" title="Happy">😊</button>
+      <button class="mood-btn" onclick="selectMood('🔥','Motivated',this)" title="Motivated">🔥</button>
+      <button class="mood-btn" onclick="selectMood('😌','Calm',this)" title="Calm">😌</button>
+      <button class="mood-btn" onclick="selectMood('😴','Tired',this)" title="Tired">😴</button>
+      <button class="mood-btn" onclick="selectMood('😤','Stressed',this)" title="Stressed">😤</button>
+      <button class="mood-btn" onclick="selectMood('😞','Down',this)" title="Down">😞</button>
+      <button class="mood-btn" onclick="selectMood('🤩','Excited',this)" title="Excited">🤩</button>
+      <button class="mood-btn" onclick="selectMood('😐','Neutral',this)" title="Neutral">😐</button>
+    </div>
+
+    <p class="section-title">Habits completed today</p>
+    <div class="habit-check-grid" id="habitCheckGrid">
+      <p style="color:var(--text3);font-size:0.88rem">Loading habits...</p>
+    </div>
+
+    <div class="form-group" style="margin-top:16px">
+      <label for="journalNote">Your thoughts</label>
+      <textarea class="journal-textarea" id="journalNote"
+        placeholder="What went well today? What was challenging? Any reflections..."
+        oninput="updateCharCount(this)"></textarea>
+      <div class="char-count" id="charCount">0 / 500</div>
+    </div>
+
+    <button class="btn btn-primary" onclick="saveEntry()">Save Entry ✓</button>
+    <p id="entryMsg" style="display:none;margin-top:10px;" class="form-success"></p>
+  </div>
+
+  <!-- Past Entries -->
+  <div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+      <p class="section-title" style="margin:0">Past Entries</p>
+      <select id="sortSelect" onchange="renderEntries()" style="width:auto;padding:6px 12px;font-size:0.82rem">
+        <option value="newest">Newest First</option>
+        <option value="oldest">Oldest First</option>
+      </select>
+    </div>
+    <div id="entriesList"></div>
+  </div>
+</div>
+
+<script>
+let allHabits = [];
+let selectedMood = null;
+let selectedMoodLabel = "";
+let checkedHabits = new Set();
+
+const MOOD_COLORS = {
+  "😊": "#ffd700", "🔥": "#ff6b35", "😌": "#00e5a0", "😴": "#8892aa",
+  "😤": "#ff6b6b", "😞": "#6c63ff", "🤩": "#ff9ff3", "😐": "#aaa"
+};
+
+async function loadHabits() {
+  try {
+    const res = await fetch("http://localhost:5000/api/habits", {
+      headers: { Authorization: "Bearer " + token }
+    });
+    allHabits = await res.json();
+    renderHabitChecks();
+    // Pre-check already completed habits
+    const today = new Date().toISOString().split("T")[0];
+    allHabits.forEach(h => { if (h.completedToday) checkedHabits.add(h._id); });
+    updateCheckboxUI();
+  } catch { showToast("Could not load habits", "error"); }
+}
+
+function renderHabitChecks() {
+  const grid = document.getElementById("habitCheckGrid");
+  if (!allHabits.length) {
+    grid.innerHTML = '<p style="color:var(--text3);font-size:0.88rem">No habits yet. <a href="dashboard.html">Add some!</a></p>';
+    return;
+  }
+  grid.innerHTML = allHabits.map(h => {
+    const s = getCategoryStyle(h.category);
+    return '<div class="habit-check-item" id="hcheck-' + h._id + '" onclick="toggleHabitCheck(\'' + h._id + '\')">' +
+      '<input type="checkbox" id="cb-' + h._id + '" onclick="event.stopPropagation();toggleHabitCheck(\'' + h._id + '\')">' +
+      '<span class="habit-check-label">' + (CATEGORY_ICONS[h.category] || "✨") + ' ' + h.title + '</span>' +
+      '</div>';
+  }).join("");
+}
+
+function toggleHabitCheck(id) {
+  if (checkedHabits.has(id)) checkedHabits.delete(id);
+  else checkedHabits.add(id);
+  updateCheckboxUI();
+}
+
+function updateCheckboxUI() {
+  allHabits.forEach(h => {
+    const item = document.getElementById("hcheck-" + h._id);
+    const cb   = document.getElementById("cb-" + h._id);
+    if (!item || !cb) return;
+    if (checkedHabits.has(h._id)) {
+      item.classList.add("checked"); cb.checked = true;
+    } else {
+      item.classList.remove("checked"); cb.checked = false;
+    }
+  });
+}
+
+function selectMood(emoji, label, btn) {
+  selectedMood = emoji;
+  selectedMoodLabel = label;
+  document.querySelectorAll(".mood-btn").forEach(b => b.classList.remove("selected"));
+  btn.classList.add("selected");
+}
+
+function updateCharCount(el) {
+  const len = el.value.length;
+  document.getElementById("charCount").textContent = len + " / 500";
+  if (len > 500) el.value = el.value.substring(0, 500);
+}
+
+function saveEntry() {
+  const note = document.getElementById("journalNote").value.trim();
+  const msgEl = document.getElementById("entryMsg");
+
+  if (!selectedMood && !note && checkedHabits.size === 0) {
+    showToast("Please add a mood, note, or habit before saving", "error");
+    return;
+  }
+
+  const today = new Date().toISOString().split("T")[0];
+  const entries = JSON.parse(localStorage.getItem("journalEntries") || "[]");
+
+  // Replace today's entry if exists
+  const idx = entries.findIndex(e => e.date === today);
+  const entry = {
+    date: today,
+    mood: selectedMood || "😐",
+    moodLabel: selectedMoodLabel || "Neutral",
+    habits: Array.from(checkedHabits).map(id => {
+      const h = allHabits.find(h => h._id === id);
+      return h ? h.title : id;
+    }),
+    note: note,
+    createdAt: new Date().toISOString()
+  };
+
+  if (idx >= 0) entries[idx] = entry;
+  else entries.unshift(entry);
+
+  localStorage.setItem("journalEntries", JSON.stringify(entries));
+
+  msgEl.textContent = "✓ Entry saved!";
+  msgEl.style.display = "block";
+  setTimeout(() => { msgEl.style.display = "none"; }, 2500);
+
+  showToast("Journal entry saved 📝");
+  renderEntries();
+}
+
+function renderEntries() {
+  const container = document.getElementById("entriesList");
+  let entries = JSON.parse(localStorage.getItem("journalEntries") || "[]");
+  const sort = document.getElementById("sortSelect").value;
+
+  entries = entries.sort((a, b) => {
+    return sort === "newest"
+      ? new Date(b.date) - new Date(a.date)
+      : new Date(a.date) - new Date(b.date);
+  });
+
+  if (!entries.length) {
+    container.innerHTML = '<div class="no-entries"><div style="font-size:2.5rem;margin-bottom:12px">📖</div><p>No journal entries yet. Write your first one above!</p></div>';
+    return;
+  }
+
+  container.innerHTML = entries.map((e, i) => {
+    const dateObj = new Date(e.date);
+    const dateStr = dateObj.toLocaleDateString("en-US", { weekday:"long", year:"numeric", month:"long", day:"numeric" });
+    const moodColor = MOOD_COLORS[e.mood] || "#aaa";
+    const habitsHtml = (e.habits || []).map(h => '<span class="entry-habit-tag">✓ ' + h + '</span>').join("");
+    return '<div class="entry-card">' +
+      '<div class="entry-header">' +
+        '<div><div class="entry-date">' + dateStr + '</div>' +
+          '<span style="font-size:0.82rem;color:' + moodColor + ';font-weight:600">' + e.mood + ' ' + (e.moodLabel || "") + '</span></div>' +
+        '<button class="delete-entry-btn" onclick="deleteEntry(' + i + ')">✕ Delete</button>' +
+      '</div>' +
+      (e.note ? '<div class="entry-note">' + e.note + '</div>' : '') +
+      (habitsHtml ? '<div class="entry-habits">' + habitsHtml + '</div>' : '') +
+      '</div>';
+  }).join("");
+}
+
+function deleteEntry(index) {
+  if (!confirm("Delete this entry?")) return;
+  const entries = JSON.parse(localStorage.getItem("journalEntries") || "[]");
+  const sorted = entries.sort((a, b) => {
+    const sort = document.getElementById("sortSelect").value;
+    return sort === "newest" ? new Date(b.date) - new Date(a.date) : new Date(a.date) - new Date(b.date);
+  });
+  sorted.splice(index, 1);
+  localStorage.setItem("journalEntries", JSON.stringify(sorted));
+  showToast("Entry deleted");
+  renderEntries();
+}
+
+// Load today's entry if exists
+function loadTodayEntry() {
+  const today = new Date().toISOString().split("T")[0];
+  const entries = JSON.parse(localStorage.getItem("journalEntries") || "[]");
+  const todayEntry = entries.find(e => e.date === today);
+  if (todayEntry) {
+    document.getElementById("journalNote").value = todayEntry.note || "";
+    updateCharCount(document.getElementById("journalNote"));
+    if (todayEntry.mood) {
+      document.querySelectorAll(".mood-btn").forEach(btn => {
+        if (btn.textContent === todayEntry.mood) {
+          btn.classList.add("selected");
+          selectedMood = todayEntry.mood;
+          selectedMoodLabel = todayEntry.moodLabel;
+        }
+      });
+    }
+  }
+}
+
+loadHabits();
+loadTodayEntry();
+renderEntries();
+</script>
+</body>
+</html>

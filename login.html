@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Login | HabitFlow+</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    body.centered {
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .auth-layout {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 16px;
+    }
+
+    .form-box {
+      width: 100%;
+      max-width: 420px;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-logo {
+      font-family: var(--font-head);
+      font-size: 1.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 28px;
+      display: block;
+    }
+
+    .form-footer-link {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--text3);
+    }
+
+    .form-footer-link a { color: var(--primary); font-weight: 600; }
+
+    .input-wrapper {
+      position: relative;
+    }
+
+    .input-wrapper .input-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text3);
+      font-size: 0.9rem;
+      pointer-events: none;
+    }
+
+    .input-wrapper input { padding-left: 36px; }
+
+    .btn-loading {
+      opacity: 0.7;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="logo">HabitFlow+</div>
+  <div class="menu-icon" onclick="toggleMenu()">☰</div>
+            <nav class="nav-links" id="navLinks">
+    <a href="index.html">Home</a>
+    <a href="login.html">Login</a>
+    <a href="signup.html">Sign Up</a>
+  </nav>
+</header>
+
+<div class="auth-layout">
+  <div class="form-box">
+    <span class="form-logo">HabitFlow+</span>
+    <h2>Welcome back</h2>
+    <p class="form-subtitle">Sign in to continue your streak</p>
+
+    <div class="form-group">
+      <label for="email">Email</label>
+      <div class="input-wrapper">
+        <span class="input-icon">✉</span>
+        <input type="email" id="email" placeholder="you@example.com"
+               onkeypress="handleKey(event)" autocomplete="email" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="password">Password</label>
+      <div class="input-wrapper">
+        <span class="input-icon">🔒</span>
+        <input type="password" id="password" placeholder="••••••••"
+               onkeypress="handleKey(event)" autocomplete="current-password" />
+      </div>
+    </div>
+
+    <button class="btn btn-primary btn-full" id="loginBtn" onclick="login()">
+      Sign In →
+    </button>
+
+    <p id="errorMsg" class="form-error" style="display:none;"></p>
+
+    <div class="form-footer-link">
+      Don't have an account? <a href="signup.html">Create one</a>
+    </div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+function handleKey(e) { if (e.key === "Enter") login(); }
+
+async function login() {
+  const email    = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value.trim();
+  const errEl    = document.getElementById("errorMsg");
+  const btn      = document.getElementById("loginBtn");
+
+  errEl.style.display = "none";
+
+  if (!email || !password) {
+    errEl.textContent = "⚠ Please fill in all fields.";
+    errEl.style.display = "flex";
+    return;
+  }
+
+  btn.textContent = "Signing in…";
+  btn.classList.add("btn-loading");
+
+  try {
+    const res  = await fetch("http://localhost:5000/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      errEl.textContent = "⚠ " + (data.message || "Login failed.");
+      errEl.style.display = "flex";
+      btn.textContent = "Sign In →";
+      btn.classList.remove("btn-loading");
+      return;
+    }
+
+    localStorage.setItem("token", data.token);
+    localStorage.setItem("user",  JSON.stringify(data.user));
+    window.location.href = "dashboard.html";
+
+  } catch {
+    errEl.textContent = "⚠ Cannot connect to server.";
+    errEl.style.display = "flex";
+    btn.textContent = "Sign In →";
+    btn.classList.remove("btn-loading");
+  }
+}
+</script>
+</body>
+</html>

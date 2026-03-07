@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Focus Timer | HabitFlow+</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    .timer-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media(max-width:700px){ .timer-layout { grid-template-columns:1fr; } }
+
+    .timer-ring-wrap {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; padding: 32px;
+    }
+
+    .ring-svg { transform: rotate(-90deg); }
+
+    .ring-bg   { fill: none; stroke: var(--bg3); stroke-width: 10; }
+    .ring-fill {
+      fill: none; stroke: var(--primary); stroke-width: 10;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.5s ease;
+    }
+
+    .timer-display {
+      font-family: var(--font-head); font-size: 3.2rem; font-weight: 800;
+      letter-spacing: -0.04em; color: var(--text); margin: 20px 0 6px;
+    }
+
+    .timer-mode {
+      font-size: 0.82rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; color: var(--text3);
+    }
+
+    .timer-controls { display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap; justify-content: center; }
+
+    .mode-tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .mode-tab {
+      padding: 7px 18px; border-radius: 20px; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; border: 1.5px solid var(--border); color: var(--text2);
+      background: transparent; transition: all var(--transition);
+    }
+    .mode-tab.active { background: var(--primary); border-color: var(--primary); color: white; }
+
+    .session-log { margin-top: 0; }
+    .session-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px; border-bottom: 1px solid var(--border);
+      font-size: 0.85rem; color: var(--text2);
+    }
+    .session-item:last-child { border-bottom: none; }
+    .session-badge {
+      font-size: 0.75rem; font-weight: 700; padding: 3px 10px;
+      border-radius: 20px; background: rgba(108,99,255,0.12); color: #9b93ff;
+    }
+
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px,1fr)); gap: 12px; margin-bottom: 20px; }
+
+    .habit-link-select { margin-bottom: 16px; }
+
+    .ring-wrap-inner { position: relative; display: inline-block; }
+    .ring-center {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+      text-align: center; pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+<script src="js/app.js"></script>
+<script src="js/translations.js"></script>
+<script>var token = requireAuth();</script>
+
+<header class="navbar">
+  <div class="logo">HabitFlow+</div>
+  <div class="menu-icon" onclick="toggleMenu()">&#9776;</div>
+        <nav class="nav-links" id="navLinks">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="analytics.html">Analytics</a>
+    <div class="nav-dropdown">
+      <button class="nav-dropdown-btn" onclick="toggleDropdown('featDropdown')">Features <span class="chevron">&#9660;</span></button>
+      <div class="dropdown-menu" id="featDropdown">
+        <span class="dropdown-section-label">Track</span>
+        <a href="calendar.html">&#128197; Calendar</a>
+        <a href="journal.html">&#128221; Daily Journal</a>
+        <a href="photo.html">&#128248; Photo Proof</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">Productivity</span>
+        <a href="timer.html">&#9201; Focus Timer</a>
+        <a href="routines.html">&#127774; Routines</a>
+        <a href="challenges.html">&#129309; Challenges</a>
+        <a href="boss.html">&#128122; Boss Battle</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">AI Features</span>
+        <a href="coach.html">&#129302; Habit Coach</a>
+        <a href="planner.html">&#127775; Habit Planner</a>
+        <a href="suggest.html">&#129504; AI Suggestions</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">Insights</span>
+        <a href="leaderboard.html">&#127942; Leaderboard</a>
+        <a href="report.html">&#128202; Weekly Report</a>
+        <a href="roadmap.html">&#128506; Roadmap</a>
+        <a href="partner.html">&#129309; Accountability</a>
+      </div>
+    </div>
+    <a href="profile.html">Profile</a>
+    <button class="theme-toggle" id="themeToggleBtn" onclick="toggleDarkMode()">&#9728;&#65039; Light</button>
+    <a href="#" onclick="logout()" style="color:var(--warn);" id="logoutLink">Logout</a>
+  </nav>
+</header>
+
+<div class="container-wide">
+  <div class="page-header">
+    <h1>⏱️ Focus Timer</h1>
+    <p>Pomodoro-style timer to power through your habits</p>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card"><span class="stat-label">Today's Sessions</span><span class="stat-value" id="statSessions">0</span></div>
+    <div class="stat-card"><span class="stat-label">Focus Minutes</span><span class="stat-value" id="statMinutes">0</span></div>
+    <div class="stat-card"><span class="stat-label">Streak Days</span><span class="stat-value" id="statDays">0🔥</span></div>
+    <div class="stat-card"><span class="stat-label">Total Sessions</span><span class="stat-value" id="statTotal">0</span></div>
+  </div>
+
+  <div class="timer-layout">
+    <!-- Timer -->
+    <div class="card timer-ring-wrap">
+      <div class="mode-tabs">
+        <button class="mode-tab active" onclick="setMode('focus',this)">🎯 Focus</button>
+        <button class="mode-tab" onclick="setMode('short',this)">☕ Short Break</button>
+        <button class="mode-tab" onclick="setMode('long',this)">🛋️ Long Break</button>
+      </div>
+
+      <div class="habit-link-select">
+        <select id="habitLink" style="font-size:0.85rem;">
+          <option value="">🔗 Link to a habit (optional)</option>
+        </select>
+      </div>
+
+      <div class="ring-wrap-inner">
+        <svg class="ring-svg" width="200" height="200" viewBox="0 0 200 200">
+          <circle class="ring-bg"   cx="100" cy="100" r="88"/>
+          <circle class="ring-fill" cx="100" cy="100" r="88"
+            id="ringFill"
+            stroke-dasharray="553"
+            stroke-dashoffset="0"/>
+        </svg>
+        <div class="ring-center">
+          <div class="timer-display" id="timerDisplay">25:00</div>
+          <div class="timer-mode"   id="timerMode">Focus</div>
+        </div>
+      </div>
+
+      <div class="timer-controls">
+        <button class="btn btn-primary" id="startBtn" onclick="toggleTimer()">▶ Start</button>
+        <button class="btn btn-ghost"   onclick="resetTimer()">↺ Reset</button>
+        <button class="btn btn-ghost"   onclick="skipSession()">⏭ Skip</button>
+      </div>
+
+      <p style="margin-top:16px;font-size:0.82rem;color:var(--text3);text-align:center;" id="sessionCount">
+        Session 1 of 4
+      </p>
+    </div>
+
+    <!-- Session log -->
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div style="padding:18px 20px;border-bottom:1px solid var(--border);">
+        <h3>Today's Sessions</h3>
+      </div>
+      <div id="sessionLog" style="max-height:420px;overflow-y:auto;">
+        <p style="text-align:center;padding:40px;color:var(--text3);font-size:0.88rem;">
+          No sessions yet. Start your first focus session!
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<audio id="doneSound" preload="auto">
+  <source src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+var MODES = {
+  focus: { label: 'Focus',       minutes: 25, color: 'var(--primary)' },
+  short: { label: 'Short Break', minutes: 5,  color: 'var(--accent)'  },
+  long:  { label: 'Long Break',  minutes: 15, color: '#ffba26'        }
+};
+
+var currentMode    = 'focus';
+var totalSeconds   = 25 * 60;
+var remainSeconds  = totalSeconds;
+var running        = false;
+var interval       = null;
+var sessionNum     = 1;
+var sessionsToday  = JSON.parse(localStorage.getItem('timerSessions') || '[]')
+                       .filter(function(s){ return s.date === new Date().toISOString().split('T')[0]; });
+
+var CIRCUMFERENCE = 553;
+
+function setMode(mode, btn) {
+  if (running) return;
+  currentMode   = mode;
+  totalSeconds  = MODES[mode].minutes * 60;
+  remainSeconds = totalSeconds;
+  document.getElementById('timerMode').textContent = MODES[mode].label;
+  document.getElementById('ringFill').style.stroke = MODES[mode].color;
+  document.querySelectorAll('.mode-tab').forEach(function(t){ t.classList.remove('active'); });
+  btn.classList.add('active');
+  updateDisplay();
+}
+
+function toggleTimer() {
+  if (running) {
+    clearInterval(interval);
+    running = false;
+    document.getElementById('startBtn').textContent = '▶ Resume';
+  } else {
+    running = true;
+    document.getElementById('startBtn').textContent = '⏸ Pause';
+    interval = setInterval(tick, 1000);
+  }
+}
+
+function tick() {
+  remainSeconds--;
+  updateDisplay();
+  if (remainSeconds <= 0) {
+    clearInterval(interval);
+    running = false;
+    sessionDone();
+  }
+}
+
+function updateDisplay() {
+  var m = Math.floor(remainSeconds / 60);
+  var s = remainSeconds % 60;
+  document.getElementById('timerDisplay').textContent =
+    String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+
+  var pct = remainSeconds / totalSeconds;
+  var offset = CIRCUMFERENCE * (1 - pct);
+  document.getElementById('ringFill').style.strokeDashoffset = offset;
+}
+
+function sessionDone() {
+  document.getElementById('startBtn').textContent = '▶ Start';
+  document.getElementById('doneSound').play().catch(function(){});
+  showToast(MODES[currentMode].label + ' session complete! 🎉');
+
+  if (currentMode === 'focus') {
+    var habitLink = document.getElementById('habitLink');
+    var allSessions = JSON.parse(localStorage.getItem('timerSessions') || '[]');
+    var today = new Date().toISOString().split('T')[0];
+    allSessions.push({
+      date: today,
+      mode: currentMode,
+      minutes: MODES[currentMode].minutes,
+      habit: habitLink.options[habitLink.selectedIndex].text,
+      time: new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})
+    });
+    localStorage.setItem('timerSessions', JSON.stringify(allSessions));
+    sessionsToday = allSessions.filter(function(s){ return s.date === today; });
+    sessionNum++;
+    updateStats();
+    renderLog();
+  }
+
+  // Auto switch mode
+  if (currentMode === 'focus') {
+    if (sessionNum % 4 === 0) setMode('long', document.querySelectorAll('.mode-tab')[2]);
+    else setMode('short', document.querySelectorAll('.mode-tab')[1]);
+  } else {
+    setMode('focus', document.querySelectorAll('.mode-tab')[0]);
+  }
+
+  document.getElementById('sessionCount').textContent =
+    'Session ' + sessionNum + ' of 4';
+}
+
+function resetTimer() {
+  clearInterval(interval);
+  running = false;
+  remainSeconds = totalSeconds;
+  document.getElementById('startBtn').textContent = '▶ Start';
+  updateDisplay();
+}
+
+function skipSession() {
+  clearInterval(interval);
+  running = false;
+  remainSeconds = 0;
+  sessionDone();
+}
+
+function updateStats() {
+  var today = new Date().toISOString().split('T')[0];
+  var all = JSON.parse(localStorage.getItem('timerSessions') || '[]');
+  var todaySess = all.filter(function(s){ return s.date === today && s.mode === 'focus'; });
+  var totalMins = all.filter(function(s){ return s.mode==='focus'; })
+                     .reduce(function(sum,s){ return sum + s.minutes; }, 0);
+  var days = new Set(all.filter(function(s){ return s.mode==='focus'; }).map(function(s){ return s.date; })).size;
+
+  document.getElementById('statSessions').textContent = todaySess.length;
+  document.getElementById('statMinutes').textContent  = all.filter(function(s){ return s.date===today&&s.mode==='focus'; })
+                                                            .reduce(function(sum,s){ return sum+s.minutes;},0);
+  document.getElementById('statDays').textContent     = days + '🔥';
+  document.getElementById('statTotal').textContent    = all.filter(function(s){ return s.mode==='focus'; }).length;
+}
+
+function renderLog() {
+  var today = new Date().toISOString().split('T')[0];
+  var all   = JSON.parse(localStorage.getItem('timerSessions') || '[]');
+  var items = all.filter(function(s){ return s.date === today; }).reverse();
+  var el    = document.getElementById('sessionLog');
+
+  if (!items.length) {
+    el.innerHTML = '<p style="text-align:center;padding:40px;color:var(--text3);font-size:0.88rem;">No sessions yet.</p>';
+    return;
+  }
+
+  el.innerHTML = items.map(function(s) {
+    var icon = s.mode === 'focus' ? '🎯' : s.mode === 'short' ? '☕' : '🛋️';
+    return '<div class="session-item">' +
+      '<span>' + icon + ' ' + MODES[s.mode].label + (s.habit && s.habit !== '🔗 Link to a habit (optional)' ? ' — ' + s.habit : '') + '</span>' +
+      '<div style="display:flex;align-items:center;gap:8px;">' +
+        '<span class="session-badge">' + s.minutes + ' min</span>' +
+        '<span style="color:var(--text3);font-size:0.78rem;">' + s.time + '</span>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+async function loadHabits() {
+  try {
+    var res = await fetch('http://localhost:5000/api/habits', {
+      headers: { Authorization: 'Bearer ' + token }
+    });
+    var habits = await res.json();
+    var sel = document.getElementById('habitLink');
+    habits.forEach(function(h) {
+      var opt = document.createElement('option');
+      opt.value = h._id;
+      opt.textContent = (CATEGORY_ICONS[h.category]||'✨') + ' ' + h.title;
+      sel.appendChild(opt);
+    });
+  } catch(e) {}
+}
+
+(function(){
+  var theme = localStorage.getItem('theme') || 'dark';
+  var btn = document.getElementById('themeToggleBtn');
+  if (btn) btn.textContent = theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+})();
+
+updateStats();
+renderLog();
+loadHabits();
+</script>
+</body>
+</html>

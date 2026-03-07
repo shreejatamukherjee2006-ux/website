@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Profile | HabitFlow+</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .profile-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 680px) {
+      .profile-layout { grid-template-columns: 1fr; }
+    }
+
+    /* Avatar */
+    .avatar-card {
+      text-align: center;
+      padding: 32px 24px;
+    }
+
+    .avatar {
+      width: 96px; height: 96px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-head);
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: white;
+      margin: 0 auto 16px;
+      box-shadow: 0 0 32px rgba(108,99,255,0.35);
+    }
+
+    .avatar-name {
+      font-family: var(--font-head);
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .avatar-email { font-size: 0.84rem; color: var(--text3); }
+
+    .profile-level {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(108,99,255,0.14);
+      border: 1px solid rgba(108,99,255,0.25);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 0.8rem;
+      color: #9b93ff;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+
+
+    .lang-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
+    .lang-btn{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--bg3);border:1.5px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;font-size:.85rem;font-weight:600;color:var(--text2);transition:all var(--transition);font-family:var(--font-body);width:100%}
+    .lang-btn:hover{border-color:var(--primary);color:var(--text);background:rgba(108,99,255,.08)}
+    .lang-btn.active{border-color:var(--primary);background:rgba(108,99,255,.15);color:var(--text)}
+    .lang-btn .lf{font-size:1.2rem}
+
+    /* Danger zone */
+    .danger-zone {
+      border-color: rgba(255,107,107,0.3);
+      background: rgba(255,107,107,0.04);
+    }
+
+    .danger-zone h3 { color: var(--warn); }
+  </style>
+</head>
+<body>
+
+<script src="js/app.js"></script>
+<script src="js/translations.js"></script>
+<script>const token = requireAuth();</script>
+
+<header class="navbar">
+  <div class="logo">HabitFlow+</div>
+  <div class="menu-icon" onclick="toggleMenu()">☰</div>
+        <nav class="nav-links" id="navLinks">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="analytics.html">Analytics</a>
+    <div class="nav-dropdown">
+      <button class="nav-dropdown-btn" onclick="toggleDropdown('featDropdown')">Features <span class="chevron">&#9660;</span></button>
+      <div class="dropdown-menu" id="featDropdown">
+        <span class="dropdown-section-label">Track</span>
+        <a href="calendar.html">&#128197; Calendar</a>
+        <a href="journal.html">&#128221; Daily Journal</a>
+        <a href="photo.html">&#128248; Photo Proof</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">Productivity</span>
+        <a href="timer.html">&#9201; Focus Timer</a>
+        <a href="routines.html">&#127774; Routines</a>
+        <a href="challenges.html">&#129309; Challenges</a>
+        <a href="boss.html">&#128122; Boss Battle</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">AI Features</span>
+        <a href="coach.html">&#129302; Habit Coach</a>
+        <a href="planner.html">&#127775; Habit Planner</a>
+        <a href="suggest.html">&#129504; AI Suggestions</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">Insights</span>
+        <a href="leaderboard.html">&#127942; Leaderboard</a>
+        <a href="report.html">&#128202; Weekly Report</a>
+        <a href="roadmap.html">&#128506; Roadmap</a>
+        <a href="partner.html">&#129309; Accountability</a>
+      </div>
+    </div>
+    <a href="profile.html">Profile</a>
+    <button class="theme-toggle" id="themeToggleBtn" onclick="toggleDarkMode()">&#9728;&#65039; Light</button>
+    <a href="#" onclick="logout()" style="color:var(--warn);" id="logoutLink">Logout</a>
+  </nav>
+</header>
+
+<div class="container">
+  <div class="page-header">
+    <h1>Profile</h1>
+    <p>Manage your account and preferences</p>
+  </div>
+
+  <div class="profile-layout">
+
+    <!-- Left: Avatar card -->
+    <div class="card avatar-card">
+      <div class="avatar" id="avatarInitial">?</div>
+      <div class="avatar-name" id="avatarName">Loading…</div>
+      <div class="avatar-email" id="avatarEmail"></div>
+      <div class="profile-level" id="profileLevel">✦ Level 1</div>
+
+      <hr class="divider" style="margin:20px 0" />
+
+      <button class="btn btn-ghost btn-full" onclick="logout()">Sign out</button>
+    </div>
+
+    <!-- Right: Edit form + settings -->
+    <div style="display:flex;flex-direction:column;gap:16px;">
+
+      <!-- Edit profile -->
+      <div class="card">
+        <h3 style="margin-bottom:20px">Edit Profile</h3>
+
+        <div class="form-group">
+          <label for="profileName">Full Name</label>
+          <input type="text" id="profileName" placeholder="Your name" />
+        </div>
+
+        <div class="form-group">
+          <label for="profileEmail">Email</label>
+          <input type="email" id="profileEmail" placeholder="you@example.com" />
+        </div>
+
+        <div class="form-group">
+          <label for="newPassword">New Password <span style="color:var(--text3);font-weight:400;text-transform:none;letter-spacing:0">(leave blank to keep current)</span></label>
+          <input type="password" id="newPassword" placeholder="••••••••" />
+        </div>
+
+        <button class="btn btn-primary" onclick="saveProfile()" id="saveBtn">Save Changes</button>
+        <p id="profileMsg" class="form-success" style="display:none;margin-top:10px;"></p>
+        <p id="profileErr" class="form-error"   style="display:none;margin-top:10px;"></p>
+      </div>
+
+      <!-- Preferences -->
+      <div class="card">
+        <h3 style="margin-bottom:20px">Preferences</h3>
+
+        <div class="form-group">
+          <label>Theme</label>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-ghost btn-sm" onclick="setTheme('dark')">🌙 Dark</button>
+            <button class="btn btn-ghost btn-sm" onclick="setTheme('light')">☀️ Light</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Browser Notifications</label>
+          <button class="btn btn-ghost btn-sm" onclick="requestNotifPerm()" id="notifBtn">
+            Enable Notifications 🔔
+          </button>
+        </div>
+      </div>
+
+
+      <!-- Language Switcher -->
+      <div class="card" id="langCard">
+        <h3 style="margin-bottom:6px">Language / भाषा / மொழி</h3>
+        <p style="font-size:.84rem;color:var(--text3);margin-bottom:12px">Choose your preferred language for the app</p>
+        <div class="lang-grid" id="langGrid"></div>
+      </div>
+
+      <!-- Danger zone -->
+      <div class="card danger-zone">
+        <h3 style="margin-bottom:8px;">Danger Zone</h3>
+        <p style="font-size:0.88rem;margin-bottom:16px;">Permanently delete your account and all data.</p>
+        <button class="btn btn-danger btn-sm" onclick="confirmDelete()">Delete Account</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const user = JSON.parse(localStorage.getItem("user") || "{}");
+
+/* ── Populate ── */
+function populateProfile() {
+  if (!user.name) return;
+  document.getElementById("profileName").value  = user.name;
+  document.getElementById("profileEmail").value = user.email || "";
+  document.getElementById("avatarInitial").textContent = user.name[0].toUpperCase();
+  document.getElementById("avatarName").textContent    = user.name;
+  document.getElementById("avatarEmail").textContent   = user.email || "";
+}
+
+/* ── Load level from analytics ── */
+async function loadLevel() {
+  try {
+    const res  = await fetch("http://localhost:5000/api/habits/analytics", {
+      headers: { Authorization: "Bearer " + token }
+    });
+    const data = await res.json();
+    document.getElementById("profileLevel").textContent = "✦ Level " + (data.level || 1);
+  } catch { /* ignore */ }
+}
+
+/* ── Save ── */
+async function saveProfile() {
+  const name     = document.getElementById("profileName").value.trim();
+  const email    = document.getElementById("profileEmail").value.trim();
+  const password = document.getElementById("newPassword").value.trim();
+  const msgEl    = document.getElementById("profileMsg");
+  const errEl    = document.getElementById("profileErr");
+  const btn      = document.getElementById("saveBtn");
+
+  msgEl.style.display = "none";
+  errEl.style.display = "none";
+
+  if (!name || !email) {
+    errEl.textContent = "⚠ Name and email are required.";
+    errEl.style.display = "flex";
+    return;
+  }
+
+  btn.textContent = "Saving…";
+  btn.disabled = true;
+
+  const payload = { name, email };
+  if (password) payload.password = password;
+
+  try {
+    const res  = await fetch("http://localhost:5000/api/auth/profile", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      errEl.textContent = "⚠ " + (data.message || "Update failed.");
+      errEl.style.display = "flex";
+    } else {
+      // Update local storage
+      const updated = { ...user, name, email };
+      localStorage.setItem("user", JSON.stringify(updated));
+      document.getElementById("avatarInitial").textContent = name[0].toUpperCase();
+      document.getElementById("avatarName").textContent    = name;
+      document.getElementById("avatarEmail").textContent   = email;
+
+      msgEl.textContent = "✓ Profile updated successfully!";
+      msgEl.style.display = "block";
+      showToast("Profile saved ✓");
+      document.getElementById("newPassword").value = "";
+    }
+  } catch {
+    // Fallback: save to localStorage only (no backend profile endpoint)
+    const updated = { ...user, name, email };
+    localStorage.setItem("user", JSON.stringify(updated));
+    msgEl.textContent = "✓ Saved locally (backend offline)";
+    msgEl.style.display = "block";
+  }
+
+  btn.textContent = "Save Changes";
+  btn.disabled = false;
+}
+
+/* ── Theme helper ── */
+function setTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  localStorage.setItem("theme", t);
+  const btn = document.getElementById("themeToggleBtn");
+  if (btn) btn.textContent = t === "dark" ? "☀️ Light" : "🌙 Dark";
+  showToast("Theme changed to " + t + " mode");
+}
+
+/* ── Notif ── */
+function requestNotifPerm() {
+  if (!("Notification" in window)) { showToast("Notifications not supported", "error"); return; }
+  Notification.requestPermission().then(p => {
+    if (p === "granted") {
+      document.getElementById("notifBtn").textContent = "✓ Notifications enabled";
+      showToast("Notifications enabled 🔔");
+    } else {
+      showToast("Notifications blocked", "error");
+    }
+  });
+}
+
+/* ── Delete ── */
+function confirmDelete() {
+  if (confirm("Are you sure? This cannot be undone.")) {
+    showToast("Account deleted (add backend call here)", "error");
+    setTimeout(logout, 1500);
+  }
+}
+
+/* ── Theme button label ── */
+(function () {
+  const theme = localStorage.getItem("theme") || "dark";
+  const btn = document.getElementById("themeToggleBtn");
+  if (btn) btn.textContent = theme === "dark" ? "☀️ Light" : "🌙 Dark";
+  if (Notification.permission === "granted") {
+    const nb = document.getElementById("notifBtn");
+    if (nb) nb.textContent = "✓ Notifications enabled";
+  }
+})();
+
+/* Language Switcher */
+var LANGS=[
+  {code:"en",name:"English",flag:"GB"},
+  {code:"hi",name:"Hindi / hI",flag:"IN"},
+  {code:"ta",name:"Tamil / ta",flag:"IN"},
+  {code:"te",name:"Telugu / te",flag:"IN"},
+  {code:"fr",name:"Francais",flag:"FR"},
+  {code:"es",name:"Espanol",flag:"ES"},
+  {code:"ja",name:"Japanese",flag:"JP"},
+  {code:"de",name:"Deutsch",flag:"DE"},
+  {code:"bn",name:"Bangla / bn",flag:"BD"}
+];
+var LANG_NATIVE={en:"English",hi:"\u0939\u093f\u0928\u094d\u0926\u0940",ta:"\u0ba4\u0bae\u0bbf\u0bb4\u0bcd",te:"\u0c24\u0c46\u0c32\u0c41\u0c17\u0c41",fr:"Fran\u00e7ais",es:"Espa\u00f1ol",ja:"\u65e5\u672c\u8a9e",de:"Deutsch",bn:"\u09ac\u09be\u0982\u09b2\u09be"};
+var LANG_FLAG={en:"\ud83c\udde7\ud83c\uddf7",hi:"\ud83c\uddee\ud83c\uddf3",ta:"\ud83c\uddee\ud83c\uddf3",te:"\ud83c\uddee\ud83c\uddf3",fr:"\ud83c\uddeb\ud83c\uddf7",es:"\ud83c\uddea\ud83c\uddf8",ja:"\ud83c\uddef\ud83c\uddf5",de:"\ud83c\udde9\ud83c\uddea",bn:"\ud83c\udde7\ud83c\udde9"};
+
+function renderLangGrid(){
+  var cur=localStorage.getItem("hf_lang")||"en";
+  var g=document.getElementById("langGrid");
+  if(!g)return;
+  g.innerHTML=Object.keys(LANG_NATIVE).map(function(code){
+    var active=code===cur?" active":"";
+    return '<button class="lang-btn'+active+'" onclick="switchLang(\'' +code+ '\')">'
+      +'<span class="lf">'+LANG_FLAG[code]+'</span>'
+      +'<span>'+LANG_NATIVE[code]+'</span>'
+      +'</button>';
+  }).join("");
+}
+
+function switchLang(code){
+  localStorage.setItem("hf_lang",code);
+  if(typeof window.HF_applyLang==="function") window.HF_applyLang(code);
+  renderLangGrid();
+  var lang=(window.HF_LANGS&&window.HF_LANGS[code])||{};
+  var p=lang.profile||{};
+  var t=lang.common||{};
+  if(p.title){var el=document.querySelector(".page-header h1");if(el)el.textContent=p.title;}
+  if(p.subtitle){var el=document.querySelector(".page-header p");if(el)el.textContent=p.subtitle;}
+  if(p.saveChanges){var el=document.getElementById("saveBtn");if(el)el.textContent=p.saveChanges;}
+  if(p.signOut){var el=document.querySelector(".avatar-card .btn-ghost");if(el)el.textContent=p.signOut;}
+  if(p.deleteAccount){var el=document.querySelector(".btn-danger");if(el)el.textContent=p.deleteAccount;}
+  if(p.dangerZone){var el=document.querySelector(".danger-zone h3");if(el)el.textContent=p.dangerZone;}
+  if(p.dangerDesc){var el=document.querySelector(".danger-zone p");if(el)el.textContent=p.dangerDesc;}
+  showToast("Language: "+LANG_NATIVE[code]);
+}
+
+renderLangGrid();
+(function(){var c=localStorage.getItem("hf_lang")||"en";if(c!=="en")switchLang(c);})();
+
+populateProfile();
+loadLevel();
+</script>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Challenges | HabitFlow+</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    .challenge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+    .challenge-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:all var(--transition)}
+    .challenge-card:hover{border-color:rgba(108,99,255,.3);transform:translateY(-2px)}
+    .challenge-top{padding:20px;background:linear-gradient(135deg,rgba(108,99,255,.12),rgba(0,229,160,.06));border-bottom:1px solid var(--border)}
+    .chal-badge{display:inline-block;background:var(--primary);color:#fff;border-radius:20px;padding:3px 12px;font-size:.75rem;font-weight:700;margin-bottom:8px}
+    .chal-bar-track{height:8px;background:var(--bg3);border-radius:8px;overflow:hidden;margin:10px 0 5px}
+    .chal-bar-fill{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--primary),var(--accent));transition:width .5s ease}
+    .chal-footer{padding:12px 20px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+    .sbadge{font-size:.74rem;font-weight:700;padding:3px 10px;border-radius:20px}
+    .s-active{background:rgba(0,229,160,.1);color:var(--accent);border:1px solid rgba(0,229,160,.3)}
+    .s-done{background:rgba(255,186,38,.1);color:#ffba26;border:1px solid rgba(255,186,38,.3)}
+    .preset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin:12px 0}
+    .preset-btn{padding:12px;background:var(--bg3);border:1.5px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;text-align:center;transition:all var(--transition)}
+    .preset-btn:hover,.preset-btn.sel{border-color:var(--primary);background:rgba(108,99,255,.1)}
+    .preset-icon{font-size:1.6rem;margin-bottom:5px}
+    .preset-name{font-weight:700;font-size:.85rem}
+    .preset-desc{font-size:.74rem;color:var(--text3);margin-top:3px}
+    .stats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin-bottom:20px}
+  </style>
+</head>
+<body>
+<script src="js/app.js"></script>
+<script src="js/translations.js"></script>
+<script>var token=requireAuth();</script>
+<header class="navbar">
+  <div class="logo">HabitFlow+</div>
+  <div class="menu-icon" onclick="toggleMenu()">&#9776;</div>
+        <nav class="nav-links" id="navLinks">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="analytics.html">Analytics</a>
+    <div class="nav-dropdown">
+      <button class="nav-dropdown-btn" onclick="toggleDropdown('featDropdown')">Features <span class="chevron">&#9660;</span></button>
+      <div class="dropdown-menu" id="featDropdown">
+        <span class="dropdown-section-label">Track</span>
+        <a href="calendar.html">&#128197; Calendar</a>
+        <a href="journal.html">&#128221; Daily Journal</a>
+        <a href="photo.html">&#128248; Photo Proof</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">Productivity</span>
+        <a href="timer.html">&#9201; Focus Timer</a>
+        <a href="routines.html">&#127774; Routines</a>
+        <a href="challenges.html">&#129309; Challenges</a>
+        <a href="boss.html">&#128122; Boss Battle</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">AI Features</span>
+        <a href="coach.html">&#129302; Habit Coach</a>
+        <a href="planner.html">&#127775; Habit Planner</a>
+        <a href="suggest.html">&#129504; AI Suggestions</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">Insights</span>
+        <a href="leaderboard.html">&#127942; Leaderboard</a>
+        <a href="report.html">&#128202; Weekly Report</a>
+        <a href="roadmap.html">&#128506; Roadmap</a>
+        <a href="partner.html">&#129309; Accountability</a>
+      </div>
+    </div>
+    <a href="profile.html">Profile</a>
+    <button class="theme-toggle" id="themeToggleBtn" onclick="toggleDarkMode()">&#9728;&#65039; Light</button>
+    <a href="#" onclick="logout()" style="color:var(--warn);" id="logoutLink">Logout</a>
+  </nav>
+</header>
+<div class="container">
+  <div class="page-header"><h1>&#129309; Habit Challenges</h1><p>Create 7-day or 30-day challenges and track your progress</p></div>
+  <div class="stats-row">
+    <div class="stat-card"><span class="stat-label">Active</span><span class="stat-value" id="sActive">0</span></div>
+    <div class="stat-card"><span class="stat-label">Completed</span><span class="stat-value" id="sComp">0</span></div>
+    <div class="stat-card"><span class="stat-label">Win Rate</span><span class="stat-value" id="sWin">0%</span></div>
+    <div class="stat-card"><span class="stat-label">Best Streak</span><span class="stat-value" id="sBest">0&#128293;</span></div>
+  </div>
+  <div class="card" style="margin-bottom:24px">
+    <h3 style="margin-bottom:16px">Create a Challenge</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-group"><label>Challenge Name</label><input type="text" id="cName" placeholder="e.g. No-Skip November"/></div>
+      <div class="form-group"><label>Duration</label><select id="cDays"><option value="7">7 Days</option><option value="14">14 Days</option><option value="21">21 Days</option><option value="30">30 Days</option></select></div>
+    </div>
+    <div class="form-group"><label>Link a Habit (optional)</label><select id="cHabit"><option value="">-- None --</option></select></div>
+    <p class="section-title" style="margin-top:0">Or pick a preset</p>
+    <div class="preset-grid" id="presetGrid"></div>
+    <button class="btn btn-primary" onclick="createChallenge()">&#128640; Start Challenge</button>
+  </div>
+  <p class="section-title">Your Challenges</p>
+  <div class="challenge-grid" id="chalGrid"><div style="grid-column:1/-1;text-align:center;padding:48px;color:var(--text3)"><div style="font-size:2.5rem;margin-bottom:12px">&#127942;</div><p>No challenges yet!</p></div></div>
+</div>
+<script>
+var allHabits=[];var selPreset=null;
+var PRESETS=[
+  {icon:"&#128170;",name:"30-Day Fitness",desc:"Work out every day",days:30},
+  {icon:"&#128218;",name:"7-Day Reading",desc:"Read 20 mins daily",days:7},
+  {icon:"&#127822;",name:"21-Day Healthy",desc:"Eat healthy every day",days:21},
+  {icon:"&#9889;",name:"7-Day Productive",desc:"Deep work every day",days:7},
+  {icon:"&#128167;",name:"30-Day Hydration",desc:"Drink 8 glasses/day",days:30},
+  {icon:"&#129327;",name:"14-Day Mindful",desc:"Meditate daily",days:14}
+];
+function renderPresets(){
+  document.getElementById("presetGrid").innerHTML=PRESETS.map(function(p,i){
+    return '<div class="preset-btn" id="pb'+i+'" onclick="selPresetFn('+i+')">'
+      +'<div class="preset-icon">'+p.icon+'</div>'
+      +'<div class="preset-name">'+p.name+'</div>'
+      +'<div class="preset-desc">'+p.desc+" &middot; "+p.days+" days</div>"
+      +"</div>";
+  }).join("");
+}
+function selPresetFn(i){
+  selPreset=PRESETS[i];
+  document.querySelectorAll(".preset-btn").forEach(function(b){b.classList.remove("sel");});
+  document.getElementById("pb"+i).classList.add("sel");
+  document.getElementById("cName").value=selPreset.name;
+  document.getElementById("cDays").value=selPreset.days;
+}
+async function loadHabits(){
+  try{
+    var r=await fetch("http://localhost:5000/api/habits",{headers:{Authorization:"Bearer "+token}});
+    allHabits=await r.json();
+    var s=document.getElementById("cHabit");
+    allHabits.forEach(function(h){var o=document.createElement("option");o.value=h._id;o.textContent=(CATEGORY_ICONS[h.category]||"✨")+" "+h.title;s.appendChild(o);});
+    renderChallenges();
+  }catch(e){}
+}
+function createChallenge(){
+  var name=document.getElementById("cName").value.trim();
+  var days=parseInt(document.getElementById("cDays").value);
+  var hid=document.getElementById("cHabit").value;
+  var h=allHabits.find(function(h){return h._id===hid;});
+  if(!name){showToast("Enter a challenge name","error");return;}
+  var end=new Date();end.setDate(end.getDate()+days);
+  var chals=JSON.parse(localStorage.getItem("challenges")||"[]");
+  chals.push({id:Date.now(),name:name,days:days,habitName:h?h.title:"General",
+    start:new Date().toISOString().split("T")[0],
+    end:end.toISOString().split("T")[0],
+    done:[]});
+  localStorage.setItem("challenges",JSON.stringify(chals));
+  document.getElementById("cName").value="";
+  selPreset=null;
+  document.querySelectorAll(".preset-btn").forEach(function(b){b.classList.remove("sel");});
+  showToast("Challenge started! &#128640;");
+  renderChallenges();updateStats();
+}
+function renderChallenges(){
+  var grid=document.getElementById("chalGrid");
+  var chals=JSON.parse(localStorage.getItem("challenges")||"[]");
+  var today=new Date().toISOString().split("T")[0];
+  if(!chals.length){grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:48px;color:var(--text3)"><div style="font-size:2.5rem;margin-bottom:12px">&#127942;</div><p>No challenges yet!</p></div>';return;}
+  grid.innerHTML=chals.map(function(c){
+    var now=new Date();var end=new Date(c.end);
+    var daysLeft=Math.max(0,Math.ceil((end-now)/(1000*60*60*24)));
+    var elapsed=Math.min(c.days,Math.floor((now-new Date(c.start))/(1000*60*60*24))+1);
+    var pct=Math.round((elapsed/c.days)*100);
+    var doneDays=(c.done||[]).length;
+    var isActive=daysLeft>0;
+    var todayDone=(c.done||[]).indexOf(today)>=0;
+    return '<div class="challenge-card">'
+      +'<div class="challenge-top">'
+        +'<div class="chal-badge">&#127942; '+c.days+'-Day Challenge</div>'
+        +'<h3 style="margin-bottom:4px">'+c.name+'</h3>'
+        +'<p style="font-size:.82rem;color:var(--text2);margin:0">'+c.habitName+' &middot; Day '+elapsed+' of '+c.days+'</p>'
+        +'<div class="chal-bar-track"><div class="chal-bar-fill" style="width:'+pct+'%"></div></div>'
+        +'<div style="display:flex;justify-content:space-between;font-size:.78rem;color:var(--text3)">'
+          +'<span>'+doneDays+' days done</span>'
+          +'<span>'+(isActive?daysLeft+' days left':'Finished!')+'</span>'
+        +'</div>'
+      +'</div>'
+      +'<div class="chal-footer">'
+        +'<span class="sbadge '+(isActive?"s-active":"s-done")+'">'+(isActive?"&#128994; Active":"&#127942; Complete")+'</span>'
+        +(isActive?(todayDone?'<span style="color:var(--accent);font-size:.82rem;font-weight:700">&#10003; Done today!</span>':'<button class="btn btn-accent btn-sm" onclick="markDay('+c.id+')">&#10004; Mark Today</button>'):'<span style="color:#ffba26;font-weight:700">&#127881; Finished!</span>')
+        +'<button onclick="delChallenge('+c.id+')" style="background:transparent;border:none;color:var(--text3);cursor:pointer">&#10005;</button>'
+      +'</div>'
+    +'</div>';
+  }).join("");
+}
+function markDay(id){
+  var chals=JSON.parse(localStorage.getItem("challenges")||"[]");
+  var today=new Date().toISOString().split("T")[0];
+  var c=chals.find(function(c){return c.id===id;});
+  if(!c)return;
+  if(!c.done)c.done=[];
+  if(c.done.indexOf(today)<0){c.done.push(today);localStorage.setItem("challenges",JSON.stringify(chals));showToast("Day marked! Keep going &#128293;");renderChallenges();updateStats();}
+}
+function delChallenge(id){
+  if(!confirm("Delete this challenge?"))return;
+  var chals=JSON.parse(localStorage.getItem("challenges")||"[]").filter(function(c){return c.id!==id;});
+  localStorage.setItem("challenges",JSON.stringify(chals));renderChallenges();updateStats();showToast("Deleted");
+}
+function updateStats(){
+  var chals=JSON.parse(localStorage.getItem("challenges")||"[]");
+  var now=new Date();
+  var active=chals.filter(function(c){return new Date(c.end)>=now;}).length;
+  var comp=chals.filter(function(c){return new Date(c.end)<now;}).length;
+  var won=chals.filter(function(c){return new Date(c.end)<now&&(c.done||[]).length>=c.days*0.8;}).length;
+  var best=chals.reduce(function(m,c){return Math.max(m,(c.done||[]).length);},0);
+  document.getElementById("sActive").textContent=active;
+  document.getElementById("sComp").textContent=comp;
+  document.getElementById("sWin").textContent=(comp>0?Math.round((won/comp)*100):0)+"%";
+  document.getElementById("sBest").textContent=best+"&#128293;";
+}
+renderPresets();loadHabits();updateStats();
+</script>
+</body></html>

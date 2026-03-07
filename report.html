@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Weekly Report | HabitFlow+</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+  <style>
+    .report-hero{background:linear-gradient(135deg,rgba(108,99,255,.2),rgba(0,229,160,.1));border:1px solid rgba(108,99,255,.2);border-radius:var(--radius);padding:28px;margin-bottom:24px;text-align:center}
+    .report-hero h2{font-size:1.6rem;margin-bottom:6px}
+    .report-hero p{color:var(--text2);font-size:.9rem}
+    .report-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-bottom:24px}
+    .report-layout{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+    @media(max-width:700px){.report-layout{grid-template-columns:1fr}}
+    .day-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+    .day-row:last-child{border-bottom:none}
+    .day-name{min-width:80px;font-size:.85rem;font-weight:600;color:var(--text2)}
+    .day-bar-track{flex:1;height:10px;background:var(--bg3);border-radius:10px;overflow:hidden}
+    .day-bar-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--primary),var(--accent));transition:width .6s ease}
+    .day-count{min-width:50px;text-align:right;font-size:.82rem;font-weight:700;color:var(--text)}
+    .insight-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:.87rem}
+    .insight-item:last-child{border-bottom:none}
+    .insight-emoji{font-size:1.2rem;flex-shrink:0}
+    .print-btn{position:fixed;bottom:24px;right:24px;z-index:100}
+    @media print{.navbar,.print-btn{display:none!important}.container{max-width:100%}}
+  </style>
+</head>
+<body>
+<script src="js/app.js"></script>
+<script src="js/translations.js"></script>
+<script>var token=requireAuth();</script>
+<header class="navbar">
+  <div class="logo">HabitFlow+</div>
+  <div class="menu-icon" onclick="toggleMenu()">&#9776;</div>
+      <nav class="nav-links" id="navLinks">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="analytics.html">Analytics</a>
+    <div class="nav-dropdown">
+      <button class="nav-dropdown-btn" onclick="toggleDropdown('featDropdown')">Features <span class="chevron">&#9660;</span></button>
+      <div class="dropdown-menu" id="featDropdown">
+        <span class="dropdown-section-label">Track</span>
+        <a href="calendar.html">&#128197; Calendar</a>
+        <a href="journal.html">&#128221; Daily Journal</a>
+        <a href="photo.html">&#128248; Photo Proof</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">Productivity</span>
+        <a href="timer.html">&#9201; Focus Timer</a>
+        <a href="routines.html">&#127774; Routines</a>
+        <a href="challenges.html">&#129309; Challenges</a>
+        <a href="boss.html">&#128122; Boss Battle</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">AI Features</span>
+        <a href="coach.html">&#129302; Habit Coach</a>
+        <a href="planner.html">&#127775; Habit Planner</a>
+        <a href="suggest.html">&#129504; AI Suggestions</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">Insights</span>
+        <a href="leaderboard.html">&#127942; Leaderboard</a>
+        <a href="report.html">&#128202; Weekly Report</a>
+        <a href="roadmap.html">&#128506; Roadmap</a>
+        <a href="partner.html">&#129309; Accountability</a>
+      </div>
+    </div>
+    <a href="profile.html">Profile</a>
+    <button class="theme-toggle" id="themeToggleBtn" onclick="toggleDarkMode()">&#9728;&#65039; Light</button>
+    <a href="#" onclick="logout()" style="color:var(--warn);" id="logoutLink">Logout</a>
+  </nav>
+</header>
+<div class="container">
+  <div class="page-header">
+    <h1>&#128202; Weekly Report</h1>
+    <p>Your performance summary for the past 7 days</p>
+  </div>
+  <div id="reportContent"><div class="loading" style="padding:60px;text-align:center"><div class="spinner"></div><p style="color:var(--text3);margin-top:12px">Generating your report...</p></div></div>
+</div>
+<button class="btn btn-primary print-btn" onclick="window.print()">&#128424; Print / Save PDF</button>
+<script>
+async function loadReport(){
+  try{
+    var r=await fetch("http://localhost:5000/api/report/weekly",{headers:{Authorization:"Bearer "+token}});
+    if(!r.ok)throw new Error();
+    var d=await r.json();
+    renderReport(d);
+  }catch(e){
+    document.getElementById("reportContent").innerHTML='<div class="card" style="text-align:center;padding:40px;color:var(--text3)">&#9888; Could not load report. Make sure the server is running.</div>';
+  }
+}
+function renderReport(d){
+  var DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  var gradeColor=d.completionRate>=80?"var(--accent)":d.completionRate>=50?"#ffba26":"#ff7b7b";
+  var grade=d.completionRate>=90?"A+":d.completionRate>=80?"A":d.completionRate>=70?"B":d.completionRate>=60?"C":"D";
+
+  var html='<div class="report-hero">'
+    +'<h2>Hey '+d.userName+', here is your week &#128075;</h2>'
+    +'<p>'+d.weekRange+'</p>'
+    +'<div style="font-size:4rem;font-weight:800;color:'+gradeColor+';margin:12px 0;line-height:1">'+grade+'</div>'
+    +'<p style="color:var(--text2)">'+d.completionRate+'% completion rate this week</p>'
+    +'</div>'
+
+    +'<div class="report-grid">'
+      +'<div class="stat-card"><span class="stat-label">Habits</span><span class="stat-value">'+d.totalHabits+'</span></div>'
+      +'<div class="stat-card"><span class="stat-label">Completions</span><span class="stat-value">'+d.totalCompletions+'</span></div>'
+      +'<div class="stat-card"><span class="stat-label">Perfect Days</span><span class="stat-value">'+d.perfectDays+'&#127881;</span></div>'
+      +'<div class="stat-card"><span class="stat-label">Best Streak</span><span class="stat-value">'+d.bestStreak+'&#128293;</span></div>'
+      +'<div class="stat-card"><span class="stat-label">Level</span><span class="stat-value">'+d.level+'&#11088;</span></div>'
+      +'<div class="stat-card"><span class="stat-label">Total XP</span><span class="stat-value">'+d.totalXP+'</span></div>'
+    +'</div>'
+
+    +'<div class="report-layout">'
+    +'<div class="card">'
+      +'<h3 style="margin-bottom:16px">Daily Breakdown</h3>'
+      +d.weeklyStats.map(function(s){
+        var date=new Date(s.date);
+        var dayName=DAYS[date.getDay()];
+        var pct=s.total>0?Math.round((s.completed/s.total)*100):0;
+        var color=pct>=100?"var(--accent)":pct>=50?"var(--primary)":"#ff7b7b";
+        return '<div class="day-row">'
+          +'<span class="day-name">'+dayName+' <span style="font-size:.74rem;color:var(--text3)">'+s.date.slice(5)+'</span></span>'
+          +'<div class="day-bar-track"><div class="day-bar-fill" style="width:'+pct+'%;background:'+color+'"></div></div>'
+          +'<span class="day-count">'+s.completed+'/'+s.total+'</span>'
+        +'</div>';
+      }).join("")
+    +'</div>'
+    +'<div class="card">'
+      +'<h3 style="margin-bottom:16px">&#128161; Insights</h3>'
+      +'<div class="insight-item"><span class="insight-emoji">&#127942;</span><span>Top habit: <strong>'+d.topHabit+'</strong></span></div>'
+      +'<div class="insight-item"><span class="insight-emoji">&#128197;</span><span>Your weakest day is <strong>'+d.worstDay+'</strong> — set an extra reminder!</span></div>'
+      +'<div class="insight-item"><span class="insight-emoji">'+( d.completionRate>=80?"&#127881;":"&#128170;")+'</span><span>'+(d.completionRate>=80?"Excellent week! You are in the top tier of consistency.":d.completionRate>=50?"Solid week. Push a little harder next week!":"Challenging week. Tomorrow is a fresh start — you got this!")+'</span></div>'
+      +'<div class="insight-item"><span class="insight-emoji">&#9889;</span><span>You earned <strong>'+d.totalXP+' XP</strong> total. Level '+d.level+' achieved!</span></div>'
+      +'<div class="insight-item"><span class="insight-emoji">&#127919;</span><span>'+( d.perfectDays>=5?"Amazing — "+d.perfectDays+" perfect days this week!":d.perfectDays>0?d.perfectDays+" perfect days. Aim for 5+ next week!":"No perfect days yet. Try completing ALL habits on one day!")+'</span></div>'
+    +'</div>'
+    +'</div>';
+
+  document.getElementById("reportContent").innerHTML=html;
+}
+loadReport();
+</script>
+</body></html>

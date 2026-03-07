@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dashboard | HabitFlow+</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .welcome-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .welcome-banner h1 { margin-bottom: 4px; }
+
+    /* Quick stats */
+    .quick-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    /* Filter tabs */
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .filter-tab {
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1.5px solid var(--border);
+      color: var(--text2);
+      background: transparent;
+      transition: all var(--transition);
+    }
+
+    .filter-tab:hover { border-color: var(--primary); color: var(--text); }
+    .filter-tab.active { background: var(--primary); border-color: var(--primary); color: white; }
+
+    /* Habit input row */
+    .add-row {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 640px) {
+      .add-row { grid-template-columns: 1fr; }
+    }
+
+    .add-row select, .add-row input[type="time"] {
+      min-width: 130px;
+    }
+
+    /* Empty */
+    #emptyState { display: none; }
+  </style>
+</head>
+<body>
+
+<script src="js/app.js"></script>
+<script src="js/translations.js"></script>
+<script>
+  const token = requireAuth();
+  const user  = JSON.parse(localStorage.getItem("user") || "{}");
+  if ("Notification" in window) Notification.requestPermission();
+</script>
+
+<header class="navbar">
+  <div class="logo">HabitFlow+</div>
+  <div class="menu-icon" onclick="toggleMenu()">☰</div>
+        <nav class="nav-links" id="navLinks">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="analytics.html">Analytics</a>
+    <div class="nav-dropdown">
+      <button class="nav-dropdown-btn" onclick="toggleDropdown('featDropdown')">Features <span class="chevron">&#9660;</span></button>
+      <div class="dropdown-menu" id="featDropdown">
+        <span class="dropdown-section-label">Track</span>
+        <a href="calendar.html">&#128197; Calendar</a>
+        <a href="journal.html">&#128221; Daily Journal</a>
+        <a href="photo.html">&#128248; Photo Proof</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">Productivity</span>
+        <a href="timer.html">&#9201; Focus Timer</a>
+        <a href="routines.html">&#127774; Routines</a>
+        <a href="challenges.html">&#129309; Challenges</a>
+        <a href="boss.html">&#128122; Boss Battle</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">AI Features</span>
+        <a href="coach.html">&#129302; Habit Coach</a>
+        <a href="planner.html">&#127775; Habit Planner</a>
+        <a href="suggest.html">&#129504; AI Suggestions</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">Insights</span>
+        <a href="leaderboard.html">&#127942; Leaderboard</a>
+        <a href="report.html">&#128202; Weekly Report</a>
+        <a href="roadmap.html">&#128506; Roadmap</a>
+        <a href="partner.html">&#129309; Accountability</a>
+      </div>
+    </div>
+    <a href="profile.html">Profile</a>
+    <button class="theme-toggle" id="themeToggleBtn" onclick="toggleDarkMode()">&#9728;&#65039; Light</button>
+    <a href="#" onclick="logout()" style="color:var(--warn);" id="logoutLink">Logout</a>
+  </nav>
+</header>
+
+<div class="container">
+
+  <!-- Welcome -->
+  <div class="welcome-banner">
+    <div>
+      <h1 id="welcomeMsg">Dashboard</h1>
+      <p id="dateStr"></p>
+    </div>
+    <a href="analytics.html" class="btn btn-ghost btn-sm">View Analytics →</a>
+  </div>
+
+  <!-- Quick stats -->
+  <div class="quick-stats" id="quickStats">
+    <div class="stat-card">
+      <span class="stat-label">Total Habits</span>
+      <span class="stat-value" id="qTotal">–</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Done Today</span>
+      <span class="stat-value" id="qDone">–</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Best Streak</span>
+      <span class="stat-value" id="qStreak">–</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Today's XP</span>
+      <span class="stat-value" id="qXP">–</span>
+    </div>
+  </div>
+
+  <!-- Add Habit -->
+  <p class="section-title">Add New Habit</p>
+  <div class="add-row">
+    <input type="text"  id="habitInput" placeholder="e.g. Read for 20 minutes"
+           onkeypress="if(event.key==='Enter') addHabit()" />
+    <select id="categorySelect">
+      <option value="Health">🍎 Health</option>
+      <option value="Study">📚 Study</option>
+      <option value="Fitness">💪 Fitness</option>
+      <option value="Productivity">⚡ Productivity</option>
+      <option value="General" selected>✨ General</option>
+    </select>
+    <input type="time" id="reminderTime" title="Set reminder" />
+    <button class="btn btn-primary" onclick="addHabit()">+ Add</button>
+  </div>
+
+  <!-- Filter -->
+  <p class="section-title">My Habits</p>
+  <div class="filter-tabs" id="filterTabs">
+    <button class="filter-tab active" onclick="filterHabits('All', this)">All</button>
+    <button class="filter-tab" onclick="filterHabits('Health', this)">🍎 Health</button>
+    <button class="filter-tab" onclick="filterHabits('Study', this)">📚 Study</button>
+    <button class="filter-tab" onclick="filterHabits('Fitness', this)">💪 Fitness</button>
+    <button class="filter-tab" onclick="filterHabits('Productivity', this)">⚡ Productivity</button>
+    <button class="filter-tab" onclick="filterHabits('General', this)">✨ General</button>
+  </div>
+
+  <!-- Habits list -->
+  <div id="habitList">
+    <div class="loading"><div class="spinner"></div></div>
+  </div>
+
+  <div id="emptyState" class="empty-state">
+    <div class="empty-icon">🌱</div>
+    <h3>No habits yet</h3>
+    <p>Add your first habit above to get started!</p>
+  </div>
+
+  <!-- AI Chat -->
+  <hr class="divider" />
+  <div class="chat-wrapper">
+    <div class="chat-header">
+      <div class="ai-dot"></div>
+      🧠 Habit AI Assistant
+    </div>
+    <div class="chat-box" id="chatBox">
+      <div class="msg msg-bot">
+        Hi! I'm your AI habit coach. Ask me about your streaks, how to improve, or anything about your habits!
+      </div>
+    </div>
+    <div class="chat-input-row">
+      <input type="text" id="chatInput"
+             placeholder="Ask about streaks, motivation, tips…"
+             onkeypress="if(event.key==='Enter') sendMessage()" />
+      <button class="btn btn-primary btn-sm" onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let allHabits = [];
+let activeFilter = "All";
+
+/* ── Init ── */
+const now = new Date();
+const days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+document.getElementById("dateStr").textContent =
+  days[now.getDay()] + ", " + now.toLocaleDateString("en-US", { month:"long", day:"numeric", year:"numeric" });
+
+if (user.name) {
+  const hour = now.getHours();
+  const greet = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  document.getElementById("welcomeMsg").textContent = greet + ", " + user.name + " 👋";
+}
+
+/* ── Load ── */
+async function loadHabits() {
+  try {
+    const res = await fetch("http://localhost:5000/api/habits", {
+      headers: { Authorization: "Bearer " + token }
+    });
+    allHabits = await res.json();
+    updateQuickStats();
+    filterHabits(activeFilter);
+  } catch {
+    document.getElementById("habitList").innerHTML =
+      `<div class="card" style="text-align:center;color:var(--warn)">⚠ Could not load habits. Is the server running?</div>`;
+  }
+}
+
+function updateQuickStats() {
+  const completed = allHabits.filter(h => h.completedToday).length;
+  const best = allHabits.reduce((m, h) => Math.max(m, h.streak || 0), 0);
+  document.getElementById("qTotal").textContent  = allHabits.length;
+  document.getElementById("qDone").textContent   = completed + "/" + allHabits.length;
+  document.getElementById("qStreak").textContent = best + "🔥";
+  document.getElementById("qXP").textContent     = (completed * 10) + " XP";
+}
+
+function filterHabits(cat, btn) {
+  activeFilter = cat;
+  document.querySelectorAll(".filter-tab").forEach(t => t.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+
+  const list = cat === "All" ? allHabits : allHabits.filter(h => h.category === cat);
+  renderHabits(list);
+}
+
+/* ── Render ── */
+function renderHabits(habits) {
+  const el = document.getElementById("habitList");
+  const empty = document.getElementById("emptyState");
+
+  if (!habits.length) {
+    el.innerHTML = "";
+    empty.style.display = "block";
+    return;
+  }
+  empty.style.display = "none";
+
+  el.innerHTML = habits.map(h => {
+    const st  = getCategoryStyle(h.category);
+    const ico = CATEGORY_ICONS[h.category] || "✨";
+    const completed = h.completedToday;
+    return `
+    <div class="habit-card ${completed ? "completed" : ""}" id="hcard-${h._id}">
+      <div class="habit-icon" style="background:${st.bg};color:${st.color}">${ico}</div>
+      <div class="habit-info">
+        <div class="habit-title">${h.title}</div>
+        <div class="habit-meta">
+          <span class="category-pill" style="background:${st.bg};color:${st.color}">${h.category}</span>
+          <span class="streak-badge">🔥 ${h.streak || 0} day streak</span>
+          ${h.reminderTime ? `<span style="color:var(--text3);font-size:0.76rem;margin-left:6px">⏰ ${h.reminderTime}</span>` : ""}
+        </div>
+        <div id="pred-${h._id}" class="prediction-box"></div>
+      </div>
+      <div class="habit-actions">
+        ${!completed
+          ? `<button class="btn btn-accent btn-sm" onclick="completeHabit('${h._id}')">✔ Done</button>`
+          : `<span style="color:var(--accent);font-size:0.82rem;font-weight:600">✓ Completed</span>`
+        }
+        <button class="btn btn-ghost btn-sm" onclick="predictHabit('${h._id}')">🔮</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteHabit('${h._id}')">✕</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+/* ── Add ── */
+async function addHabit() {
+  const input    = document.getElementById("habitInput");
+  const category = document.getElementById("categorySelect").value;
+  const reminder = document.getElementById("reminderTime").value;
+
+  if (!input.value.trim()) { showToast("Please enter a habit name", "error"); return; }
+
+  try {
+    const res = await fetch("http://localhost:5000/api/habits", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({ title: input.value.trim(), category, reminderTime: reminder })
+    });
+    if (!res.ok) { const d = await res.json(); showToast(d.message || "Failed to add habit", "error"); return; }
+    input.value = "";
+    document.getElementById("reminderTime").value = "";
+    showToast("Habit added! 🎯");
+    loadHabits();
+  } catch (e) { console.error(e); showToast("Cannot reach server. Is it running?", "error"); }
+}
+
+/* ── Complete ── */
+async function completeHabit(id) {
+  try {
+    const res = await fetch(`http://localhost:5000/api/habits/${id}/complete`, {
+      method: "PATCH",
+      headers: { Authorization: "Bearer " + token }
+    });
+    if (!res.ok) { const d = await res.json(); showToast(d.message || "Error completing habit", "error"); return; }
+    showToast("Habit completed! +10 XP 🎉");
+    loadHabits();
+  } catch (e) { console.error(e); showToast("Cannot reach server. Is it running?", "error"); }
+}
+
+/* ── Delete ── */
+async function deleteHabit(id) {
+  if (!confirm("Delete this habit?")) return;
+  try {
+    const res = await fetch(`http://localhost:5000/api/habits/${id}`, {
+      method: "DELETE",
+      headers: { Authorization: "Bearer " + token }
+    });
+    if (!res.ok) { showToast("Error deleting habit", "error"); return; }
+    showToast("Habit deleted");
+    loadHabits();
+  } catch { showToast("Error deleting habit", "error"); }
+}
+
+/* ── Predict ── */
+async function predictHabit(id) {
+  const box = document.getElementById("pred-" + id);
+  box.style.display = "block";
+  box.textContent = "Analyzing…";
+  try {
+    const res  = await fetch(`http://localhost:5000/api/habits/predict/${id}`, {
+      headers: { Authorization: "Bearer " + token }
+    });
+    const data = await res.json();
+    box.textContent = "🔮 " + data.message;
+  } catch {
+    box.textContent = "Prediction unavailable";
+    box.style.borderColor = "var(--warn)";
+    box.style.color = "var(--warn)";
+  }
+}
+
+/* ── Chat ── */
+async function sendMessage() {
+  const input   = document.getElementById("chatInput");
+  const chatBox = document.getElementById("chatBox");
+  const msg     = input.value.trim();
+  if (!msg) return;
+
+  chatBox.innerHTML += `<div class="msg msg-user">${msg}</div>`;
+  input.value = "";
+
+  const typing = document.createElement("div");
+  typing.className = "msg msg-bot msg-typing";
+  typing.textContent = "Thinking…";
+  chatBox.appendChild(typing);
+  chatBox.scrollTop = chatBox.scrollHeight;
+
+  try {
+    const res  = await fetch("http://localhost:5000/api/assistant/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({ message: msg })
+    });
+    const data = await res.json();
+    typing.remove();
+    chatBox.innerHTML += `<div class="msg msg-bot">${data.reply}</div>`;
+  } catch {
+    typing.remove();
+    chatBox.innerHTML += `<div class="msg msg-bot" style="color:var(--warn)">Could not reach assistant.</div>`;
+  }
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+/* ── Reminders ── */
+function checkReminders() {
+  if (Notification.permission !== "granted") return;
+  const now = new Date();
+  allHabits.forEach(h => {
+    if (!h.reminderTime) return;
+    const [hh, mm] = h.reminderTime.split(":").map(Number);
+    if (hh === now.getHours() && mm === now.getMinutes()) {
+      new Notification("Habit Reminder 🔔", { body: "Time to complete: " + h.title });
+    }
+  });
+}
+setInterval(checkReminders, 30000);
+
+/* ── Theme button label ── */
+loadHabits();
+</script>
+</body>
+</html>

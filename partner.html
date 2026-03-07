@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><title>Accountability Partner | HabitFlow+</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<link rel="stylesheet" href="css/style.css"/>
+<style>
+.pl{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:768px){.pl{grid-template-columns:1fr}}
+.pav{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:800;color:#fff;flex-shrink:0}
+.icode{font-size:1.4rem;font-weight:800;letter-spacing:.2em;font-family:var(--font-head);color:var(--primary);background:rgba(108,99,255,.1);border:1px dashed rgba(108,99,255,.4);border-radius:var(--radius-sm);padding:12px 20px;text-align:center;cursor:pointer;transition:all var(--transition)}
+.icode:hover{background:rgba(108,99,255,.18)}
+.crow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:.85rem}
+.crow:last-child{border-bottom:none}
+.cdot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.cdot.done{background:var(--accent)}
+.cdot.miss{background:rgba(255,107,107,.5)}
+.cdot.pend{background:var(--border)}
+.nbtn{padding:8px 16px;background:rgba(108,99,255,.1);border:1px solid rgba(108,99,255,.25);border-radius:20px;color:#9b93ff;font-size:.82rem;font-weight:700;cursor:pointer;transition:all var(--transition);width:100%;margin-top:12px}
+.nbtn:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
+.mbbl{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:9px 13px;font-size:.84rem;line-height:1.5;margin-bottom:6px}
+.mbbl.sent{background:rgba(108,99,255,.1);border-color:rgba(108,99,255,.2)}
+.mmeta{font-size:.7rem;color:var(--text3);margin-top:3px}
+.h2h-row{display:flex;padding:8px 0;border-bottom:1px solid var(--border);font-size:.84rem;align-items:center}
+.h2h-row:last-child{border-bottom:none}
+</style>
+</head>
+<body>
+<script src="js/app.js"></script>
+<script src="js/translations.js"></script>
+<script>var token=requireAuth();</script>
+<header class="navbar">
+  <div class="logo">HabitFlow+</div>
+  <div class="menu-icon" onclick="toggleMenu()">&#9776;</div>
+<nav class="nav-links" id="navLinks">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="analytics.html">Analytics</a>
+    <div class="nav-dropdown">
+      <button class="nav-dropdown-btn" onclick="toggleDropdown('featDropdown')">Features <span class="chevron">&#9660;</span></button>
+      <div class="dropdown-menu" id="featDropdown">
+        <span class="dropdown-section-label">Track</span>
+        <a href="calendar.html">&#128197; Calendar</a>
+        <a href="journal.html">&#128221; Daily Journal</a>
+        <a href="photo.html">&#128248; Photo Proof</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">Productivity</span>
+        <a href="timer.html">&#9201; Focus Timer</a>
+        <a href="routines.html">&#127774; Routines</a>
+        <a href="challenges.html">&#129309; Challenges</a>
+        <a href="boss.html">&#128122; Boss Battle</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">AI Features</span>
+        <a href="coach.html">&#129302; Habit Coach</a>
+        <a href="planner.html">&#127775; Habit Planner</a>
+        <a href="suggest.html">&#129504; AI Suggestions</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">Insights</span>
+        <a href="leaderboard.html">&#127942; Leaderboard</a>
+        <a href="report.html">&#128202; Weekly Report</a>
+        <a href="roadmap.html">&#128506; Roadmap</a>
+        <a href="partner.html">&#129309; Accountability</a>
+      </div>
+    </div>
+    <a href="profile.html">Profile</a>
+    <button class="theme-toggle" id="themeToggleBtn" onclick="toggleDarkMode()">&#9728;&#65039; Light</button>
+    <a href="#" onclick="logout()" style="color:var(--warn);" id="logoutLink">Logout</a>
+  </nav>
+</header>
+<div class="container-wide" style="padding-top:20px">
+  <div class="page-header" style="margin-bottom:16px">
+    <h1>&#129309; Accountability Partner</h1>
+    <p>Link with a friend, compare daily progress, and keep each other on track</p>
+  </div>
+  <div class="pl">
+    <div>
+      <div class="card" style="margin-bottom:16px">
+        <h3 style="margin-bottom:14px">&#128100; Your Profile</h3>
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+          <div class="pav" id="myAv">?</div>
+          <div><div style="font-weight:800" id="myName">Loading...</div>
+          <div style="font-size:.75rem;background:rgba(0,229,160,.1);color:var(--accent);border:1px solid rgba(0,229,160,.25);border-radius:20px;padding:2px 10px;display:inline-block;margin-top:4px">&#128994; You</div></div>
+        </div>
+        <div id="myStats"></div>
+        <p style="font-size:.78rem;color:var(--text3);margin:12px 0 6px">Habits Today</p>
+        <div id="myHabits"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:10px">&#128279; Your Invite Code</h3>
+        <p style="font-size:.83rem;color:var(--text2);margin-bottom:10px">Share this code with a friend to link as accountability partners.</p>
+        <div class="icode" id="myCode" onclick="copyCode()">------</div>
+        <p style="font-size:.74rem;color:var(--text3);text-align:center;margin-top:6px">Click to copy</p>
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
+          <p style="font-size:.83rem;color:var(--text2);margin-bottom:8px">&#10133; Enter partner code to link</p>
+          <div style="display:flex;gap:8px">
+            <input type="text" id="pcode" placeholder="6-letter code" style="flex:1;text-transform:uppercase;letter-spacing:.1em;font-weight:700" maxlength="6"/>
+            <button class="btn btn-primary btn-sm" onclick="linkP()">Link</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:16px">
+        <div id="noP" style="text-align:center;padding:32px;color:var(--text3)">
+          <div style="font-size:2.5rem;margin-bottom:10px">&#129309;</div>
+          <h3 style="margin-bottom:8px">No Partner Yet</h3>
+          <p style="font-size:.87rem">Use the invite code on the left to link with a friend!</p>
+        </div>
+        <div id="pInfo" style="display:none">
+          <h3 style="margin-bottom:14px">&#129309; Your Partner</h3>
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+            <div class="pav" id="pAv" style="background:linear-gradient(135deg,#ff7b7b,#ffba26)">?</div>
+            <div><div style="font-weight:800" id="pName">Partner</div>
+            <div style="font-size:.75rem;background:var(--bg3);color:var(--text3);border:1px solid var(--border);border-radius:20px;padding:2px 10px;display:inline-block;margin-top:4px">&#128309; Linked</div></div>
+          </div>
+          <div id="pStats"></div>
+          <p style="font-size:.78rem;color:var(--text3);margin:12px 0 6px">Their Habits Today</p>
+          <div id="pHabits"></div>
+          <button class="nbtn" id="nudgeBtn" onclick="nudge()">&#128276; Send Accountability Nudge!</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:12px">&#128202; Head-to-Head</h3>
+        <div id="h2h"><p style="font-size:.87rem;color:var(--text3)">Link a partner to see your comparison.</p></div>
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
+          <h4 style="margin-bottom:10px">&#128172; Messages</h4>
+          <div id="msgList" style="max-height:150px;overflow-y:auto;margin-bottom:10px"></div>
+          <div style="display:flex;gap:8px">
+            <input type="text" id="msgIn" placeholder="Message your partner..." style="flex:1"/>
+            <button class="btn btn-primary btn-sm" onclick="sendMsg()">Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+var habits=[],user=JSON.parse(localStorage.getItem("user")||"{}"),partner=JSON.parse(localStorage.getItem("accPartner")||"null"),msgs=JSON.parse(localStorage.getItem("accMsgs")||"[]");
+function genCode(n){return ((n||"user").toUpperCase().replace(/[^A-Z]/g,"").padEnd(6,"X")).slice(0,6);}
+async function init(){
+  try{var r=await fetch("http://localhost:5000/api/habits",{headers:{Authorization:"Bearer "+token}});habits=await r.json();}catch(e){habits=[];}
+  renderMe();if(partner)renderPartner();renderMsgs();
+}
+function renderMe(){
+  var n=user.name||"You",today=new Date().toISOString().split("T")[0];
+  document.getElementById("myAv").textContent=n[0].toUpperCase();
+  document.getElementById("myName").textContent=n;
+  document.getElementById("myCode").textContent=genCode(n);
+  var done=habits.filter(function(h){return (h.completedDates||[]).indexOf(today)>=0;}).length;
+  var best=habits.reduce(function(m,h){return Math.max(m,h.streak||0);},0);
+  var tot=habits.reduce(function(s,h){return s+(h.completedDates||[]).length;},0);
+  document.getElementById("myStats").innerHTML=[{l:"Done Today",v:done+"/"+habits.length},{l:"Best Streak",v:best+" days"},{l:"Completions",v:tot}].map(function(r){return '<div class="crow"><span style="color:var(--text3);flex:1">'+r.l+'</span><span style="font-weight:700">'+r.v+'</span></div>';}).join("");
+  document.getElementById("myHabits").innerHTML=(habits.length?habits.slice(0,5):[ ]).map(function(h){var d=(h.completedDates||[]).indexOf(today)>=0;return '<div class="crow"><div class="cdot '+(d?"done":"miss")+'"></div><span>'+h.title+'</span><span style="font-size:.76rem;color:'+(d?"var(--accent)":"#ff7b7b")+';margin-left:auto">'+(d?"Done":"Missed")+'</span></div>';}).join("")||'<p style="font-size:.84rem;color:var(--text3)">No habits yet.</p>';
+}
+function linkP(){
+  var code=document.getElementById("pcode").value.trim().toUpperCase();
+  if(code.length<4){showToast("Enter a valid code","error");return;}
+  if(code===genCode(user.name||"")){showToast("That is your own code!","error");return;}
+  partner={code:code,name:"Partner "+code,doneToday:Math.floor(Math.random()*4)+1,totalH:habits.length||5,streak:Math.floor(Math.random()*14)+1,totalC:Math.floor(Math.random()*80)+20};
+  localStorage.setItem("accPartner",JSON.stringify(partner));
+  renderPartner();showToast("Partner linked!");
+}
+function renderPartner(){
+  document.getElementById("noP").style.display="none";
+  document.getElementById("pInfo").style.display="block";
+  document.getElementById("pAv").textContent=partner.name[0].toUpperCase();
+  document.getElementById("pName").textContent=partner.name;
+  document.getElementById("pStats").innerHTML=[{l:"Done Today",v:partner.doneToday+"/"+partner.totalH},{l:"Best Streak",v:partner.streak+" days"},{l:"Completions",v:partner.totalC}].map(function(r){return '<div class="crow"><span style="color:var(--text3);flex:1">'+r.l+'</span><span style="font-weight:700">'+r.v+'</span></div>';}).join("");
+  var ph=["Morning Run","Read 20 mins","Drink Water","Meditate","No Social Media"];
+  document.getElementById("pHabits").innerHTML=ph.slice(0,partner.totalH||3).map(function(h,i){var d=i<partner.doneToday;return '<div class="crow"><div class="cdot '+(d?"done":"pend")+'"></div><span>'+h+'</span><span style="font-size:.76rem;color:'+(d?"var(--accent)":"var(--text3)")+';margin-left:auto">'+(d?"Done":"Pending")+'</span></div>';}).join("");
+  var today=new Date().toISOString().split("T")[0],myDone=habits.filter(function(h){return (h.completedDates||[]).indexOf(today)>=0;}).length,myBest=habits.reduce(function(m,h){return Math.max(m,h.streak||0);},0),myTot=habits.reduce(function(s,h){return s+(h.completedDates||[]).length;},0);
+  document.getElementById("h2h").innerHTML='<div style="display:flex;padding:5px 0;font-size:.74rem;font-weight:700;color:var(--text3);border-bottom:1px solid var(--border)"><span style="flex:1">Metric</span><span style="min-width:55px;text-align:right;color:var(--accent)">You</span><span style="min-width:26px;text-align:center">vs</span><span style="min-width:55px;text-align:right;color:#9b93ff">Partner</span></div>'
+    +[{l:"Today",y:myDone,t:partner.doneToday},{l:"Streak",y:myBest,t:partner.streak},{l:"Total",y:myTot,t:partner.totalC}].map(function(r){var yw=r.y>=r.t;return '<div class="h2h-row"><span style="flex:1;color:var(--text3)">'+r.l+'</span><span style="min-width:55px;text-align:right;font-weight:700;color:'+(yw?"var(--accent)":"var(--text2)")+'">'+r.y+(yw?" &#128293;":"")+'</span><span style="min-width:26px;text-align:center;font-size:.72rem;color:var(--text3)">vs</span><span style="min-width:55px;text-align:right;font-weight:700;color:'+(!yw?"#ff7b7b":"var(--text2)")+'">'+r.t+(!yw?" &#128293;":"")+'</span></div>';}).join("");
+}
+function nudge(){
+  var btn=document.getElementById("nudgeBtn");btn.disabled=true;
+  var n=["Hey! Do not forget your habits today!","Come on! I just finished mine — your turn!","Checking in — have you done your habits?"];
+  msgs.push({from:"you",text:"Nudge: "+n[Math.floor(Math.random()*n.length)],time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})});
+  localStorage.setItem("accMsgs",JSON.stringify(msgs));renderMsgs();showToast("Nudge sent to "+partner.name+"!");
+  setTimeout(function(){btn.disabled=false;},5000);
+}
+function sendMsg(){
+  var i=document.getElementById("msgIn"),t=i.value.trim();if(!t)return;
+  msgs.push({from:"you",text:t,time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})});
+  localStorage.setItem("accMsgs",JSON.stringify(msgs));i.value="";renderMsgs();
+  if(partner){setTimeout(function(){var rep=["Keep going!","You are doing great!","Let us crush these goals together!","That is inspiring!"];msgs.push({from:"partner",text:rep[Math.floor(Math.random()*rep.length)],time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})});localStorage.setItem("accMsgs",JSON.stringify(msgs));renderMsgs();},1200);}
+}
+function renderMsgs(){
+  var el=document.getElementById("msgList");
+  if(!msgs.length){el.innerHTML='<p style="font-size:.82rem;color:var(--text3);text-align:center;padding:10px">No messages yet. Say hi!</p>';return;}
+  el.innerHTML=msgs.slice(-10).map(function(m){return '<div class="mbbl '+(m.from==="you"?"sent":"")+'">'+m.text+'<div class="mmeta">'+(m.from==="you"?"You":(partner?partner.name:"Partner"))+" &middot; "+m.time+'</div></div>';}).join("");
+  el.scrollTop=el.scrollHeight;
+}
+function copyCode(){var c=document.getElementById("myCode").textContent;navigator.clipboard.writeText(c).then(function(){showToast("Code copied: "+c);}).catch(function(){showToast("Code: "+c);});}
+(function(){var th=localStorage.getItem("theme")||"dark";var b=document.getElementById("themeToggleBtn");if(b)b.textContent=th==="dark"?"Light":"Dark";})();
+init();
+</script>
+</body></html>

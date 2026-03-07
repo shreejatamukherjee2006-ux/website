@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Roadmap | HabitFlow+</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    .timeline{position:relative;padding-left:36px}
+    .timeline::before{content:"";position:absolute;left:14px;top:0;bottom:0;width:2px;background:var(--border)}
+    .tl-item{position:relative;margin-bottom:28px}
+    .tl-dot{position:absolute;left:-29px;top:4px;width:18px;height:18px;border-radius:50%;border:3px solid var(--border);background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:.6rem;z-index:1}
+    .tl-dot.milestone{background:var(--primary);border-color:var(--primary);box-shadow:0 0 12px rgba(108,99,255,.5)}
+    .tl-dot.completed{background:var(--accent);border-color:var(--accent)}
+    .tl-content{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;transition:all var(--transition)}
+    .tl-content:hover{border-color:rgba(108,99,255,.3)}
+    .tl-date{font-size:.74rem;color:var(--text3);font-weight:600;margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+    .tl-title{font-weight:700;font-size:.95rem;margin-bottom:4px}
+    .tl-desc{font-size:.84rem;color:var(--text2)}
+    .tl-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+    .tl-tag{font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:20px;background:rgba(108,99,255,.1);color:#9b93ff;border:1px solid rgba(108,99,255,.2)}
+    .tl-tag.green{background:rgba(0,229,160,.1);color:var(--accent);border-color:rgba(0,229,160,.2)}
+    .tl-tag.yellow{background:rgba(255,186,38,.1);color:#ffba26;border-color:rgba(255,186,38,.2)}
+    .summary-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-bottom:24px}
+    .filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+    .filter-pill{padding:5px 14px;border-radius:20px;font-size:.8rem;font-weight:600;cursor:pointer;border:1.5px solid var(--border);color:var(--text2);background:transparent;transition:all var(--transition)}
+    .filter-pill.active{background:var(--primary);border-color:var(--primary);color:#fff}
+  </style>
+</head>
+<body>
+<script src="js/app.js"></script>
+<script src="js/translations.js"></script>
+<script>var token=requireAuth();</script>
+<header class="navbar">
+  <div class="logo">HabitFlow+</div>
+  <div class="menu-icon" onclick="toggleMenu()">&#9776;</div>
+        <nav class="nav-links" id="navLinks">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="analytics.html">Analytics</a>
+    <div class="nav-dropdown">
+      <button class="nav-dropdown-btn" onclick="toggleDropdown('featDropdown')">Features <span class="chevron">&#9660;</span></button>
+      <div class="dropdown-menu" id="featDropdown">
+        <span class="dropdown-section-label">Track</span>
+        <a href="calendar.html">&#128197; Calendar</a>
+        <a href="journal.html">&#128221; Daily Journal</a>
+        <a href="photo.html">&#128248; Photo Proof</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">Productivity</span>
+        <a href="timer.html">&#9201; Focus Timer</a>
+        <a href="routines.html">&#127774; Routines</a>
+        <a href="challenges.html">&#129309; Challenges</a>
+        <a href="boss.html">&#128122; Boss Battle</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">AI Features</span>
+        <a href="coach.html">&#129302; Habit Coach</a>
+        <a href="planner.html">&#127775; Habit Planner</a>
+        <a href="suggest.html">&#129504; AI Suggestions</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">Insights</span>
+        <a href="leaderboard.html">&#127942; Leaderboard</a>
+        <a href="report.html">&#128202; Weekly Report</a>
+        <a href="roadmap.html">&#128506; Roadmap</a>
+        <a href="partner.html">&#129309; Accountability</a>
+      </div>
+    </div>
+    <a href="profile.html">Profile</a>
+    <button class="theme-toggle" id="themeToggleBtn" onclick="toggleDarkMode()">&#9728;&#65039; Light</button>
+    <a href="#" onclick="logout()" style="color:var(--warn);" id="logoutLink">Logout</a>
+  </nav>
+</header>
+<div class="container">
+  <div class="page-header"><h1>&#128506; Habit Roadmap</h1><p>Your complete habit journey from day one to now</p></div>
+  <div class="summary-row">
+    <div class="stat-card"><span class="stat-label">Days Active</span><span class="stat-value" id="rmDays">0</span></div>
+    <div class="stat-card"><span class="stat-label">Milestones</span><span class="stat-value" id="rmMiles">0&#127942;</span></div>
+    <div class="stat-card"><span class="stat-label">Total Completions</span><span class="stat-value" id="rmComp">0</span></div>
+    <div class="stat-card"><span class="stat-label">Best Streak</span><span class="stat-value" id="rmStreak">0&#128293;</span></div>
+  </div>
+  <div class="filter-row">
+    <button class="filter-pill active" onclick="setFilter('all',this)">All Events</button>
+    <button class="filter-pill" onclick="setFilter('milestone',this)">&#127942; Milestones</button>
+    <button class="filter-pill" onclick="setFilter('habit',this)">&#128203; Habits</button>
+    <button class="filter-pill" onclick="setFilter('streak',this)">&#128293; Streaks</button>
+  </div>
+  <div class="timeline" id="timeline"><p style="color:var(--text3)">Loading your journey...</p></div>
+</div>
+<script>
+var allHabits=[];var allEvents=[];var currentFilter="all";
+async function loadData(){
+  try{
+    var r=await fetch("http://localhost:5000/api/habits",{headers:{Authorization:"Bearer "+token}});
+    allHabits=await r.json();
+    buildEvents();renderTimeline();updateSummary();
+  }catch(e){document.getElementById("timeline").innerHTML='<p style="color:var(--text3)">Could not load data.</p>';}
+}
+function buildEvents(){
+  allEvents=[];
+  var user=JSON.parse(localStorage.getItem("user")||"{}");
+  allEvents.push({date:localStorage.getItem("signupDate")||new Date().toISOString().split("T")[0],type:"milestone",title:"&#127881; Joined HabitFlow+",desc:"Started your habit journey",tags:["milestone"]});
+  allHabits.forEach(function(h){
+    var created=h.createdAt?h.createdAt.split("T")[0]:null;
+    if(created) allEvents.push({date:created,type:"habit",title:"&#10133; Added: "+h.title,desc:"Category: "+h.category,tags:["habit",h.category]});
+    if(h.streak>=3) allEvents.push({date:new Date().toISOString().split("T")[0],type:"streak",title:"&#128293; 3-Day Streak: "+h.title,desc:"Completed 3 days in a row!",tags:["streak","green"]});
+    if(h.streak>=7) allEvents.push({date:new Date().toISOString().split("T")[0],type:"milestone",title:"&#129351; 7-Day Streak: "+h.title,desc:"One full week of consistency!",tags:["milestone","streak"]});
+    if(h.streak>=30) allEvents.push({date:new Date().toISOString().split("T")[0],type:"milestone",title:"&#129350; 30-Day Streak: "+h.title,desc:"Habit Master unlocked!",tags:["milestone","streak"]});
+    var comps=h.completedDates||[];
+    if(comps.length>=10) allEvents.push({date:comps[9]||new Date().toISOString().split("T")[0],type:"milestone",title:"&#9889; 10 Completions: "+h.title,desc:"Reached 10 completions!",tags:["milestone"]});
+    if(comps.length>=50) allEvents.push({date:comps[49]||new Date().toISOString().split("T")[0],type:"milestone",title:"&#128175; 50 Completions: "+h.title,desc:"Unstoppable!",tags:["milestone"]});
+  });
+  var totalComp=allHabits.reduce(function(s,h){return s+(h.completedDates||[]).length;},0);
+  if(allHabits.length>=5) allEvents.push({date:new Date().toISOString().split("T")[0],type:"milestone",title:"&#127919; 5 Habits Tracked",desc:"Multi-Tasker achievement!",tags:["milestone"]});
+  allEvents.sort(function(a,b){return new Date(b.date)-new Date(a.date);});
+}
+function setFilter(f,btn){
+  currentFilter=f;
+  document.querySelectorAll(".filter-pill").forEach(function(p){p.classList.remove("active");});
+  btn.classList.add("active");
+  renderTimeline();
+}
+function renderTimeline(){
+  var el=document.getElementById("timeline");
+  var items=currentFilter==="all"?allEvents:allEvents.filter(function(e){return e.type===currentFilter;});
+  if(!items.length){el.innerHTML='<p style="color:var(--text3);padding:20px">No events in this category yet.</p>';return;}
+  el.innerHTML=items.map(function(e){
+    var isMile=e.type==="milestone";var isComp=e.tags&&e.tags.indexOf("green")>=0;
+    var tagHtml=(e.tags||[]).filter(function(t){return t!=="green";}).map(function(t){
+      var cls=isMile?"":"";
+      return '<span class="tl-tag '+(t==="milestone"?"yellow":t==="streak"?"green":"")+'">'+t+'</span>';
+    }).join("");
+    return '<div class="tl-item">'
+      +'<div class="tl-dot '+(isMile?"milestone":isComp?"completed":"")+'"></div>'
+      +'<div class="tl-content">'
+        +'<div class="tl-date">'+e.date+'</div>'
+        +'<div class="tl-title">'+e.title+'</div>'
+        +(e.desc?'<div class="tl-desc">'+e.desc+'</div>':"")
+        +'<div class="tl-tags">'+tagHtml+'</div>'
+      +'</div>'
+    +'</div>';
+  }).join("");
+}
+function updateSummary(){
+  var comps=allHabits.reduce(function(s,h){return s+(h.completedDates||[]).length;},0);
+  var best=allHabits.reduce(function(m,h){return Math.max(m,h.streak||0);},0);
+  var miles=allEvents.filter(function(e){return e.type==="milestone";}).length;
+  var signup=localStorage.getItem("signupDate");
+  var days=signup?Math.floor((new Date()-new Date(signup))/(1000*60*60*24))+1:1;
+  document.getElementById("rmDays").textContent=days;
+  document.getElementById("rmMiles").textContent=miles+"&#127942;";
+  document.getElementById("rmComp").textContent=comps;
+  document.getElementById("rmStreak").textContent=best+"&#128293;";
+}
+loadData();
+</script>
+</body></html>

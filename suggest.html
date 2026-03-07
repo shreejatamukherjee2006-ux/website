@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>AI Suggestions | HabitFlow+</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    .suggest-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-top:20px}
+    .suggest-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);padding:20px;transition:all var(--transition);position:relative;overflow:hidden}
+    .suggest-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--primary),var(--accent))}
+    .suggest-card:hover{border-color:rgba(108,99,255,.4);transform:translateY(-2px)}
+    .suggest-icon{font-size:2rem;margin-bottom:10px}
+    .suggest-title{font-weight:700;font-size:.95rem;margin-bottom:6px}
+    .suggest-reason{font-size:.82rem;color:var(--text2);line-height:1.5;margin-bottom:12px}
+    .suggest-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+    .stag{font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:20px}
+    .difficulty-easy{background:rgba(0,229,160,.1);color:var(--accent);border:1px solid rgba(0,229,160,.2)}
+    .difficulty-medium{background:rgba(255,186,38,.1);color:#ffba26;border:1px solid rgba(255,186,38,.2)}
+    .difficulty-hard{background:rgba(255,107,107,.1);color:#ff7b7b;border:1px solid rgba(255,107,107,.2)}
+    .suggest-add-btn{width:100%;padding:8px;background:rgba(108,99,255,.1);border:1px solid rgba(108,99,255,.25);border-radius:var(--radius-sm);color:#9b93ff;font-weight:700;font-size:.85rem;cursor:pointer;transition:all var(--transition)}
+    .suggest-add-btn:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
+    .suggest-add-btn.added{background:rgba(0,229,160,.1);color:var(--accent);border-color:rgba(0,229,160,.25);cursor:default}
+    .insight-card{background:linear-gradient(135deg,rgba(108,99,255,.12),rgba(0,229,160,.06));border:1px solid rgba(108,99,255,.2);border-radius:var(--radius);padding:20px;margin-bottom:24px}
+    .insight-row{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(108,99,255,.1)}
+    .insight-row:last-child{border-bottom:none}
+    .insight-icon{font-size:1.3rem;flex-shrink:0;margin-top:1px}
+    .insight-text{font-size:.87rem;color:var(--text2);line-height:1.5}
+    .insight-text strong{color:var(--text)}
+    .loading-suggestions{text-align:center;padding:40px;color:var(--text3)}
+    .spinner-text{font-size:.88rem;margin-top:12px;animation:pulse 1.5s infinite}
+    @keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+    .filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+    .filter-pill{padding:5px 14px;border-radius:20px;font-size:.8rem;font-weight:600;cursor:pointer;border:1.5px solid var(--border);color:var(--text2);background:transparent;transition:all var(--transition)}
+    .filter-pill.active{background:var(--primary);border-color:var(--primary);color:#fff}
+  </style>
+</head>
+<body>
+<script src="js/app.js"></script>
+<script src="js/translations.js"></script>
+<script>var token=requireAuth();</script>
+<header class="navbar">
+  <div class="logo">HabitFlow+</div>
+  <div class="menu-icon" onclick="toggleMenu()">&#9776;</div>
+        <nav class="nav-links" id="navLinks">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="analytics.html">Analytics</a>
+    <div class="nav-dropdown">
+      <button class="nav-dropdown-btn" onclick="toggleDropdown('featDropdown')">Features <span class="chevron">&#9660;</span></button>
+      <div class="dropdown-menu" id="featDropdown">
+        <span class="dropdown-section-label">Track</span>
+        <a href="calendar.html">&#128197; Calendar</a>
+        <a href="journal.html">&#128221; Daily Journal</a>
+        <a href="photo.html">&#128248; Photo Proof</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">Productivity</span>
+        <a href="timer.html">&#9201; Focus Timer</a>
+        <a href="routines.html">&#127774; Routines</a>
+        <a href="challenges.html">&#129309; Challenges</a>
+        <a href="boss.html">&#128122; Boss Battle</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">AI Features</span>
+        <a href="coach.html">&#129302; Habit Coach</a>
+        <a href="planner.html">&#127775; Habit Planner</a>
+        <a href="suggest.html">&#129504; AI Suggestions</a>
+        <div class="dropdown-divider"></div>
+        <span class="dropdown-section-label">Insights</span>
+        <a href="leaderboard.html">&#127942; Leaderboard</a>
+        <a href="report.html">&#128202; Weekly Report</a>
+        <a href="roadmap.html">&#128506; Roadmap</a>
+        <a href="partner.html">&#129309; Accountability</a>
+      </div>
+    </div>
+    <a href="profile.html">Profile</a>
+    <button class="theme-toggle" id="themeToggleBtn" onclick="toggleDarkMode()">&#9728;&#65039; Light</button>
+    <a href="#" onclick="logout()" style="color:var(--warn);" id="logoutLink">Logout</a>
+  </nav>
+</header>
+<div class="container">
+  <div class="page-header">
+    <h1>&#129504; AI Habit Suggestions</h1>
+    <p>Personalized habit recommendations based on your profile and existing habits</p>
+  </div>
+
+  <div class="insight-card" id="insightCard">
+    <h3 style="margin-bottom:12px">&#128161; Your Habit Insights</h3>
+    <div id="insightList"><p style="color:var(--text3);font-size:.88rem">Loading insights...</p></div>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+    <p class="section-title" style="margin:0">Suggested Habits For You</p>
+    <button class="btn btn-ghost btn-sm" onclick="refreshSuggestions()">&#8635; Refresh</button>
+  </div>
+
+  <div class="filter-row" style="margin-bottom:16px">
+    <button class="filter-pill active" onclick="setFilter('all',this)">All</button>
+    <button class="filter-pill" onclick="setFilter('Health',this)">&#127822; Health</button>
+    <button class="filter-pill" onclick="setFilter('Fitness',this)">&#128170; Fitness</button>
+    <button class="filter-pill" onclick="setFilter('Study',this)">&#128218; Study</button>
+    <button class="filter-pill" onclick="setFilter('Productivity',this)">&#9889; Productivity</button>
+    <button class="filter-pill" onclick="setFilter('General',this)">&#10024; General</button>
+  </div>
+
+  <div id="suggestionsArea"><div class="loading-suggestions"><div class="spinner"></div><div class="spinner-text">Analyzing your habits...</div></div></div>
+</div>
+
+<script>
+var allHabits=[];var allSuggestions=[];var addedIds=new Set(JSON.parse(localStorage.getItem("addedSuggestions")||"[]"));var currentFilter="all";
+
+var HABIT_DB=[
+  {id:"s1",icon:"&#127939;",title:"Morning Run",category:"Fitness",difficulty:"medium",desc:"A 20-min morning run boosts energy and mood all day.",reason:"Fitness habits improve mental clarity and reduce stress.",time:"7:00 AM",pairs:["Fitness","Health"]},
+  {id:"s2",icon:"&#128167;",title:"Drink 8 Glasses of Water",category:"Health",difficulty:"easy",desc:"Stay hydrated throughout the day.",reason:"Hydration is the simplest health habit with the biggest impact.",time:"All day",pairs:["Health"]},
+  {id:"s3",icon:"&#128218;",title:"Read 20 Minutes",category:"Study",difficulty:"easy",desc:"Read a book or article every day.",reason:"Daily reading compounds knowledge over time.",time:"9:00 PM",pairs:["Study","Productivity"]},
+  {id:"s4",icon:"&#129327;",title:"5-Minute Meditation",category:"General",difficulty:"easy",desc:"Mindfulness meditation reduces anxiety and improves focus.",reason:"Short meditation sessions are highly effective for beginners.",time:"8:00 AM",pairs:["Health","General"]},
+  {id:"s5",icon:"&#128221;",title:"Gratitude Journal",category:"General",difficulty:"easy",desc:"Write 3 things you are grateful for each day.",reason:"Gratitude practice is linked to improved happiness.",time:"9:00 PM",pairs:["General"]},
+  {id:"s6",icon:"&#128170;",title:"100 Push-Ups",category:"Fitness",difficulty:"hard",desc:"Build upper body strength progressively.",reason:"Bodyweight training requires no equipment.",time:"6:00 PM",pairs:["Fitness"]},
+  {id:"s7",icon:"&#127807;",title:"Eat Vegetables",category:"Health",difficulty:"easy",desc:"Include vegetables in at least one meal daily.",reason:"Nutrition is the foundation of long-term health.",time:"12:00 PM",pairs:["Health"]},
+  {id:"s8",icon:"&#128187;",title:"No Social Media Before 10AM",category:"Productivity",difficulty:"medium",desc:"Protect your morning focus time.",reason:"Morning social media reduces deep work capacity.",time:"Morning",pairs:["Productivity","Study"]},
+  {id:"s9",icon:"&#128276;",title:"Sleep by 11 PM",category:"Health",difficulty:"medium",desc:"Maintain a consistent sleep schedule.",reason:"Sleep quality directly impacts every other habit.",time:"11:00 PM",pairs:["Health","Fitness"]},
+  {id:"s10",icon:"&#9998;",title:"Daily Planning (10 min)",category:"Productivity",difficulty:"easy",desc:"Spend 10 minutes planning your top 3 tasks.",reason:"Planning prevents reactive, unfocused work.",time:"8:30 AM",pairs:["Productivity"]},
+  {id:"s11",icon:"&#128246;",title:"Language Practice (Duolingo)",category:"Study",difficulty:"easy",desc:"Practice a new language for 15 minutes.",reason:"Consistency over intensity is key for language learning.",time:"7:00 PM",pairs:["Study"]},
+  {id:"s12",icon:"&#127774;",title:"Cold Shower",category:"Health",difficulty:"hard",desc:"End your shower with 30 seconds of cold water.",reason:"Cold exposure improves alertness and resilience.",time:"Morning",pairs:["Health","Fitness"]},
+  {id:"s13",icon:"&#128246;",title:"Call a Friend or Family",category:"General",difficulty:"easy",desc:"Stay connected with someone you care about.",reason:"Social connection is vital for mental well-being.",time:"6:00 PM",pairs:["General"]},
+  {id:"s14",icon:"&#9997;",title:"Code for 30 Minutes",category:"Study",difficulty:"medium",desc:"Work on a coding project or do a tutorial.",reason:"Consistent coding practice builds skills faster than sporadic sessions.",time:"8:00 PM",pairs:["Study","Productivity"]},
+  {id:"s15",icon:"&#127939;",title:"Evening Walk",category:"Fitness",difficulty:"easy",desc:"A relaxing 15-min walk after dinner.",reason:"Post-dinner walks improve digestion and reduce blood sugar spikes.",time:"7:30 PM",pairs:["Fitness","Health"]},
+];
+
+async function loadAndAnalyze(){
+  try{
+    var r=await fetch("http://localhost:5000/api/habits",{headers:{Authorization:"Bearer "+token}});
+    allHabits=await r.json();
+    buildInsights();
+    buildSuggestions();
+  }catch(e){
+    document.getElementById("suggestionsArea").innerHTML='<p style="color:var(--text3);text-align:center;padding:40px">Could not load habits.</p>';
+  }
+}
+
+function buildInsights(){
+  var el=document.getElementById("insightList");
+  var today=new Date().toISOString().split("T")[0];
+  var totalComp=allHabits.reduce(function(s,h){return s+(h.completedDates||[]).length;},0);
+  var bestStreak=allHabits.reduce(function(m,h){return Math.max(m,h.streak||0);},0);
+  var doneToday=allHabits.filter(function(h){return h.completedToday;}).length;
+  var cats={};allHabits.forEach(function(h){cats[h.category]=(cats[h.category]||0)+1;});
+  var topCat=Object.keys(cats).sort(function(a,b){return cats[b]-cats[a];})[0]||"General";
+  var weakDay=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][new Date().getDay()];
+  var insights=[
+    {icon:"&#128203;",text:"You have <strong>"+allHabits.length+" habits</strong> tracked. The sweet spot for habit building is 3-5 focused habits."},
+    {icon:"&#127919;",text:"Your strongest category is <strong>"+topCat+"</strong>. Consider adding complementary habits from other categories."},
+    {icon:"&#128293;",text:"Your best streak is <strong>"+bestStreak+" days</strong>. "+(bestStreak<7?"Try to reach 7 days for a major confidence boost!":"Amazing consistency — keep it up!")},
+    {icon:"&#9889;",text:"You have completed <strong>"+totalComp+" habits</strong> total. Every completion is a vote for your better self."},
+    {icon:"&#128161;",text:"Today you completed <strong>"+doneToday+" of "+allHabits.length+"</strong> habits. "+(doneToday===allHabits.length?"Perfect day! &#127881;":"Finish strong today!")}
+  ];
+  el.innerHTML=insights.map(function(i){
+    return '<div class="insight-row"><span class="insight-icon">'+i.icon+'</span><span class="insight-text">'+i.text+'</span></div>';
+  }).join("");
+}
+
+function buildSuggestions(){
+  var existingTitles=allHabits.map(function(h){return h.title.toLowerCase();});
+  var existingCats=allHabits.map(function(h){return h.category;});
+
+  allSuggestions=HABIT_DB.filter(function(s){
+    return existingTitles.indexOf(s.title.toLowerCase())<0;
+  }).map(function(s){
+    var score=0;
+    s.pairs.forEach(function(p){if(existingCats.indexOf(p)>=0)score+=2;});
+    if(s.difficulty==="easy")score+=1;
+    s.score=score;
+    return s;
+  }).sort(function(a,b){return b.score-a.score;});
+
+  renderSuggestions();
+}
+
+function setFilter(cat,btn){
+  currentFilter=cat;
+  document.querySelectorAll(".filter-pill").forEach(function(p){p.classList.remove("active");});
+  btn.classList.add("active");
+  renderSuggestions();
+}
+
+function renderSuggestions(){
+  var area=document.getElementById("suggestionsArea");
+  var filtered=currentFilter==="all"?allSuggestions:allSuggestions.filter(function(s){return s.category===currentFilter;});
+  if(!filtered.length){area.innerHTML='<p style="text-align:center;color:var(--text3);padding:40px">No suggestions for this category.</p>';return;}
+  area.innerHTML='<div class="suggest-grid">'+filtered.map(function(s){
+    var isAdded=addedIds.has(s.id);
+    var diffClass="difficulty-"+s.difficulty;
+    return '<div class="suggest-card">'
+      +'<div class="suggest-icon">'+s.icon+'</div>'
+      +'<div class="suggest-title">'+s.title+'</div>'
+      +'<div class="suggest-reason">'+s.reason+'</div>'
+      +'<div class="suggest-tags">'
+        +'<span class="stag '+diffClass+'">'+s.difficulty+'</span>'
+        +'<span class="stag" style="background:rgba(138,158,200,.1);color:#8a9ec8;border:1px solid rgba(138,158,200,.2)">'+s.category+'</span>'
+        +'<span class="stag" style="background:var(--bg3);color:var(--text3);border:1px solid var(--border)">&#9201; '+s.time+'</span>'
+      +'</div>'
+      +'<button class="suggest-add-btn'+(isAdded?" added":"")+'" data-sid="'+s.id+'" onclick="addSuggestion(this.dataset.sid)" '+(isAdded?"disabled":"")+'>'
+        +(isAdded?"&#10003; Added to Dashboard":"+ Add This Habit")
+      +'</button>'
+    +'</div>';
+  }).join("")+'</div>';
+}
+
+async function addSuggestion(id){
+  var s=allSuggestions.find(function(s){return s.id===id;});
+  if(!s)return;
+  try{
+    var r=await fetch("http://localhost:5000/api/habits",{
+      method:"POST",
+      headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},
+      body:JSON.stringify({title:s.title,category:s.category,reminderTime:s.time!=="All day"&&s.time!=="Morning"?s.time:""})
+    });
+    if(r.ok){
+      addedIds.add(id);
+      localStorage.setItem("addedSuggestions",JSON.stringify(Array.from(addedIds)));
+      showToast(s.title+" added to your habits! &#127919;");
+      renderSuggestions();
+    }else{showToast("Could not add habit","error");}
+  }catch(e){showToast("Server error","error");}
+}
+
+function refreshSuggestions(){
+  addedIds=new Set();
+  localStorage.removeItem("addedSuggestions");
+  buildSuggestions();
+  showToast("Suggestions refreshed!");
+}
+
+loadAndAnalyze();
+</script>
+</body></html>
