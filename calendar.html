@@ -337,7 +337,7 @@
 
   async function loadHabits() {
     try {
-      var res = await fetch('http://localhost:5000/api/habits', {
+      var res = await fetch('https://habitflow-backend-iota.vercel.app//api/habits', {
         headers: { Authorization: 'Bearer ' + token }
       });
       if (!res.ok) throw new Error('Failed');

@@ -155,8 +155,13 @@
   <!-- Add Habit -->
   <p class="section-title">Add New Habit</p>
   <div class="add-row">
-    <input type="text"  id="habitInput" placeholder="e.g. Read for 20 minutes"
-           onkeypress="if(event.key==='Enter') addHabit()" />
+    <div style="position:relative;flex:1;display:flex;align-items:center;">
+      <input type="text" id="habitInput" placeholder="e.g. Read for 20 minutes"
+             onkeypress="if(event.key==='Enter') addHabit()"
+             style="width:100%;padding-right:44px;" />
+      <button id="voiceBtn" onclick="toggleVoice()" title="Speak your habit"
+        style="position:absolute;right:8px;background:none;border:none;cursor:pointer;font-size:1.2rem;padding:4px;border-radius:50%;transition:all .2s;color:var(--text3)">&#127908;</button>
+    </div>
     <select id="categorySelect">
       <option value="Health">🍎 Health</option>
       <option value="Study">📚 Study</option>
@@ -166,6 +171,10 @@
     </select>
     <input type="time" id="reminderTime" title="Set reminder" />
     <button class="btn btn-primary" onclick="addHabit()">+ Add</button>
+  </div>
+  <div id="voiceStatus" style="display:none;font-size:.78rem;color:var(--primary);margin-top:6px;align-items:center;gap:6px;">
+    <span style="width:8px;height:8px;border-radius:50%;background:var(--primary);animation:pulse 1s infinite;display:inline-block"></span>
+    <span id="voiceText">Listening... speak your habit name</span>
   </div>
 
   <!-- Filter -->
@@ -231,7 +240,7 @@ if (user.name) {
 /* ── Load ── */
 async function loadHabits() {
   try {
-    const res = await fetch("http://localhost:5000/api/habits", {
+    const res = await fetch("https://habitflow-backend-iota.vercel.app//api/habits", {
       headers: { Authorization: "Bearer " + token }
     });
     allHabits = await res.json();
@@ -310,7 +319,7 @@ async function addHabit() {
   if (!input.value.trim()) { showToast("Please enter a habit name", "error"); return; }
 
   try {
-    const res = await fetch("http://localhost:5000/api/habits", {
+    const res = await fetch("https://habitflow-backend-iota.vercel.app//api/habits", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
       body: JSON.stringify({ title: input.value.trim(), category, reminderTime: reminder })
@@ -326,7 +335,7 @@ async function addHabit() {
 /* ── Complete ── */
 async function completeHabit(id) {
   try {
-    const res = await fetch(`http://localhost:5000/api/habits/${id}/complete`, {
+    const res = await fetch(`https://habitflow-backend-iota.vercel.app//api/habits/${id}/complete`, {
       method: "PATCH",
       headers: { Authorization: "Bearer " + token }
     });
@@ -340,7 +349,7 @@ async function completeHabit(id) {
 async function deleteHabit(id) {
   if (!confirm("Delete this habit?")) return;
   try {
-    const res = await fetch(`http://localhost:5000/api/habits/${id}`, {
+    const res = await fetch(`https://habitflow-backend-iota.vercel.app//api/habits/${id}`, {
       method: "DELETE",
       headers: { Authorization: "Bearer " + token }
     });
@@ -356,7 +365,7 @@ async function predictHabit(id) {
   box.style.display = "block";
   box.textContent = "Analyzing…";
   try {
-    const res  = await fetch(`http://localhost:5000/api/habits/predict/${id}`, {
+    const res  = await fetch(`https://habitflow-backend-iota.vercel.app//api/habits/predict/${id}`, {
       headers: { Authorization: "Bearer " + token }
     });
     const data = await res.json();
@@ -385,7 +394,7 @@ async function sendMessage() {
   chatBox.scrollTop = chatBox.scrollHeight;
 
   try {
-    const res  = await fetch("http://localhost:5000/api/assistant/chat", {
+    const res  = await fetch("https://habitflow-backend-iota.vercel.app//api/assistant/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
       body: JSON.stringify({ message: msg })
@@ -416,6 +425,73 @@ setInterval(checkReminders, 30000);
 
 /* ── Theme button label ── */
 loadHabits();
+</script>
+
+<style>
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.3)} }
+#voiceBtn.listening { color: #ff4444 !important; filter: drop-shadow(0 0 6px #ff4444); }
+</style>
+<script>
+var recognition = null;
+var isListening = false;
+
+function toggleVoice() {
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    showToast("Voice not supported in this browser. Use Chrome!", "error");
+    return;
+  }
+  if (isListening) {
+    stopVoice();
+  } else {
+    startVoice();
+  }
+}
+
+function startVoice() {
+  var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SpeechRecognition();
+  recognition.lang = 'en-IN';
+  recognition.interimResults = true;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = function() {
+    isListening = true;
+    document.getElementById("voiceBtn").classList.add("listening");
+    document.getElementById("voiceBtn").textContent = "\uD83D\uDD34";
+    var vs = document.getElementById("voiceStatus");
+    vs.style.display = "flex";
+    document.getElementById("voiceText").textContent = "Listening... speak your habit name";
+  };
+
+  recognition.onresult = function(e) {
+    var transcript = e.results[0][0].transcript;
+    document.getElementById("habitInput").value = transcript;
+    document.getElementById("voiceText").textContent = "Heard: \"" + transcript + "\"";
+    if (e.results[0].isFinal) {
+      stopVoice();
+      showToast("Got it: \"" + transcript + "\" \uD83C\uDFA4");
+    }
+  };
+
+  recognition.onerror = function(e) {
+    stopVoice();
+    if (e.error === "not-allowed") showToast("Microphone permission denied!", "error");
+    else showToast("Could not hear clearly, try again", "error");
+  };
+
+  recognition.onend = function() { stopVoice(); };
+  recognition.start();
+}
+
+function stopVoice() {
+  isListening = false;
+  if (recognition) { try { recognition.stop(); } catch(e){} }
+  document.getElementById("voiceBtn").classList.remove("listening");
+  document.getElementById("voiceBtn").textContent = "\uD83C\uDF9E";
+  setTimeout(function() {
+    document.getElementById("voiceStatus").style.display = "none";
+  }, 2000);
+}
 </script>
 </body>
 </html>

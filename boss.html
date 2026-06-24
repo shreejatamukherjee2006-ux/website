@@ -94,7 +94,7 @@
   <div class="stat-row-mini">
     <div class="stat-card"><span class="stat-label">Bosses Defeated</span><span class="stat-value" id="statDefeated">0</span></div>
     <div class="stat-card"><span class="stat-label">Total Damage</span><span class="stat-value" id="statDmg">0</span></div>
-    <div class="stat-card"><span class="stat-label">Player Level</span><span class="stat-value" id="statLvl">1&#11088;</span></div>
+    <div class="stat-card"><span class="stat-label">Player Level</span><span class="stat-value" id="statLvl">1⭐</span></div>
     <div class="stat-card"><span class="stat-label">Streak Bonus</span><span class="stat-value" id="statBonus">x1.0</span></div>
   </div>
 
@@ -168,7 +168,7 @@ var state=JSON.parse(localStorage.getItem("bossState")||"null") || {
 };
 
 async function init(){
-  try{var r=await fetch("http://localhost:5000/api/habits",{headers:{Authorization:"Bearer "+token}});habits=await r.json();}catch(e){habits=[];}
+  try{var r=await fetch("https://habitflow-backend-iota.vercel.app//api/habits",{headers:{Authorization:"Bearer "+token}});habits=await r.json();}catch(e){habits=[];}
   renderBoss();renderHabits();renderRoster();renderStats2();
   var log=document.getElementById("battleLog");
   (state.log||[]).slice(-8).forEach(function(l){addLog(l.text,l.type,true);});
@@ -239,7 +239,7 @@ function showVictory(){
   document.getElementById("battleArena").style.display="none";
   var banner=document.getElementById("rewardBanner");
   banner.style.display="block";
-  document.getElementById("rewardEmoji").textContent="&#127881;";
+  document.getElementById("rewardEmoji").textContent="🎉";
   document.getElementById("rewardTitle").textContent=b.name+" Defeated!";
   document.getElementById("rewardMsg").textContent="You earned "+b.xp+" XP and unlocked: "+b.loot+". Incredible work!";
   state.defeated.push(state.currentBoss);
@@ -269,7 +269,7 @@ function renderRoster(){
     return '<div class="boss-card '+(isCurrent?"current-boss":isDefeated?"defeated":"")+'">'
       +'<div class="bicon">'+b.icon+'</div>'
       +'<div class="bname">'+b.name+'</div>'
-      +'<div class="bstatus" style="color:'+(isDefeated?"var(--accent)":isCurrent?"#ff7b7b":"var(--text3)")+'">'+( isDefeated?"&#10003; Defeated":isCurrent?"&#128293; Current Boss":"&#128274; Locked")+'</div>'
+      +'<div class="bstatus" style="color:'+(isDefeated?"var(--accent)":isCurrent?"#ff7b7b":"var(--text3)")+'">'+( isDefeated?"✓ Defeated":isCurrent?"🔥 Current Boss":"🔒 Locked")+'</div>'
       +'<div style="font-size:.72rem;color:var(--text3);margin-top:4px">'+b.xp+' XP reward</div>'
     +'</div>';
   }).join("");
@@ -281,7 +281,7 @@ function renderStats2(){
   var bonus=(1+Math.min(streak*0.1,1.0)).toFixed(1);
   document.getElementById("statDefeated").textContent=state.defeated.length;
   document.getElementById("statDmg").textContent=state.totalDmg;
-  document.getElementById("statLvl").textContent=lvl+"&#11088;";
+  document.getElementById("statLvl").innerHTML=lvl+"⭐";
   document.getElementById("statBonus").textContent="x"+bonus;
 }
 

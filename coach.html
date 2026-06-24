@@ -130,7 +130,7 @@ document.getElementById("sbtn2").onclick=sendMsg;
 document.getElementById("cin").onkeydown=function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMsg();}};
 document.getElementById("cin").oninput=function(){this.style.height="auto";this.style.height=this.scrollHeight+"px";};
 async function init(){
-  try{var r=await fetch("http://localhost:5000/api/habits",{headers:{Authorization:"Bearer "+token}});habits=await r.json();renderStats();}catch(e){habits=[];}
+  try{var r=await fetch("https://habitflow-backend-iota.vercel.app//api/habits",{headers:{Authorization:"Bearer "+token}});habits=await r.json();renderStats();}catch(e){habits=[];}
   addMsg("ai","Hi! I am Coach Aria, your personal AI habit coach. I have your real habit data and I am ready to give you personalised advice based on YOUR actual numbers.\n\nAsk me anything or pick a quick question!");
 }
 function renderStats(){
@@ -166,9 +166,9 @@ async function sendQ(txt){
   addMsg("user",txt);hist.push({role:"user",content:txt});
   busy=true;document.getElementById("sbtn2").disabled=true;showTyping();
   try{
-    var res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,system:"You are Coach Aria, a warm expert AI habit coach inside HabitFlow+. You have the user real habit data below. ALWAYS reference specific habits and numbers. Be encouraging but honest. Keep responses to 3-5 sentences unless more detail is requested.\n\n"+habitCtx(),messages:hist.map(function(m){return{role:m.role,content:m.content};})})});
+    var res=await fetch("https://habitflow-backend-iota.vercel.app//api/ai/coach",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({message:txt})});
     var data=await res.json();
-    var reply=data.content&&data.content[0]?data.content[0].text:"Sorry, I could not respond right now.";
+    var reply=data.reply||"Sorry, I could not respond right now.";
     document.getElementById("typing").remove();addMsg("ai",reply);hist.push({role:"assistant",content:reply});
   }catch(e){var ty=document.getElementById("typing");if(ty)ty.remove();addMsg("ai","Connection error. Please try again.");}
   busy=false;document.getElementById("sbtn2").disabled=false;

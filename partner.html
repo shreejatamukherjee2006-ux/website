@@ -137,7 +137,7 @@
 var habits=[],user=JSON.parse(localStorage.getItem("user")||"{}"),partner=JSON.parse(localStorage.getItem("accPartner")||"null"),msgs=JSON.parse(localStorage.getItem("accMsgs")||"[]");
 function genCode(n){return ((n||"user").toUpperCase().replace(/[^A-Z]/g,"").padEnd(6,"X")).slice(0,6);}
 async function init(){
-  try{var r=await fetch("http://localhost:5000/api/habits",{headers:{Authorization:"Bearer "+token}});habits=await r.json();}catch(e){habits=[];}
+  try{var r=await fetch("https://habitflow-backend-iota.vercel.app//api/habits",{headers:{Authorization:"Bearer "+token}});habits=await r.json();}catch(e){habits=[];}
   renderMe();if(partner)renderPartner();renderMsgs();
 }
 function renderMe(){

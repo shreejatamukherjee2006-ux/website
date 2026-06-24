@@ -1,40 +1,161 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/><title>Habit Planner | HabitFlow+</title>
+<meta charset="UTF-8"/>
+<title>Habit Planner | HabitFlow+</title>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <link rel="stylesheet" href="css/style.css"/>
 <style>
-.planner-layout{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-@media(max-width:768px){.planner-layout{grid-template-columns:1fr}}
-.goal-tag{display:inline-block;padding:7px 16px;border-radius:20px;border:1.5px solid var(--border);font-size:.82rem;font-weight:600;cursor:pointer;transition:all var(--transition);color:var(--text2);margin:4px}
-.goal-tag:hover{border-color:var(--primary);color:var(--primary)}
-.goal-tag.sel{background:var(--primary);border-color:var(--primary);color:#fff}
-.habit-plan-card{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:12px;transition:all var(--transition)}
-.habit-plan-card:hover{border-color:rgba(108,99,255,.35);transform:translateX(3px)}
-.hpc-head{padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
-.hpc-body{padding:12px 16px;font-size:.84rem;color:var(--text2);line-height:1.6}
-.hpc-tag{font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:20px;background:rgba(108,99,255,.1);color:#9b93ff;border:1px solid rgba(108,99,255,.2)}
-.add-habit-btn{padding:6px 14px;background:rgba(0,229,160,.1);border:1px solid rgba(0,229,160,.25);border-radius:var(--radius-sm);color:var(--accent);font-size:.78rem;font-weight:700;cursor:pointer;transition:all var(--transition)}
-.add-habit-btn:hover{background:rgba(0,229,160,.2)}
-.add-habit-btn.added{opacity:.5;cursor:default}
-.gen-btn{width:100%;padding:14px;font-size:1rem;font-weight:700;background:linear-gradient(135deg,var(--primary),var(--accent));border:none;border-radius:var(--radius);color:#fff;cursor:pointer;transition:all var(--transition);margin-top:12px}
-.gen-btn:hover{opacity:.9;transform:translateY(-1px)}
+/* ── Wizard ── */
+.wizard-steps{display:flex;align-items:center;gap:0;margin-bottom:28px;background:var(--bg2);border-radius:var(--radius);padding:6px;overflow-x:auto}
+.wstep{flex:1;text-align:center;padding:10px 8px;border-radius:calc(var(--radius) - 4px);font-size:.8rem;font-weight:600;color:var(--text3);cursor:pointer;transition:all .2s;white-space:nowrap;min-width:80px}
+.wstep.active{background:var(--primary);color:#fff;box-shadow:0 2px 12px rgba(108,99,255,.35)}
+.wstep.done{color:var(--accent)}
+.wstep-num{display:block;font-size:1.1rem;margin-bottom:2px}
+
+/* ── Goal grid ── */
+.goal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px;margin-bottom:16px}
+.goal-card{padding:14px 16px;border:1.5px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;transition:all .2s;background:var(--bg3)}
+.goal-card:hover{border-color:var(--primary);transform:translateY(-2px)}
+.goal-card.sel{border-color:var(--primary);background:rgba(108,99,255,.12);box-shadow:0 0 0 3px rgba(108,99,255,.15)}
+.gc-icon{font-size:1.6rem;margin-bottom:6px}
+.gc-label{font-size:.82rem;font-weight:700;color:var(--text)}
+.gc-sub{font-size:.74rem;color:var(--text3);margin-top:2px}
+
+/* ── Pills ── */
+.option-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.opt-pill{padding:7px 16px;border:1.5px solid var(--border);border-radius:20px;font-size:.82rem;font-weight:600;cursor:pointer;transition:all .2s;color:var(--text2);background:var(--bg3)}
+.opt-pill:hover{border-color:var(--primary);color:var(--primary)}
+.opt-pill.sel{background:var(--primary);border-color:var(--primary);color:#fff}
+.config-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:600px){.config-row{grid-template-columns:1fr}}
+
+/* ── Buttons ── */
+.gen-btn{width:100%;padding:16px;font-size:1rem;font-weight:800;background:linear-gradient(135deg,var(--primary),var(--accent));border:none;border-radius:var(--radius);color:#fff;cursor:pointer;transition:all .2s;margin-top:4px}
+.gen-btn:hover:not(:disabled){opacity:.9;transform:translateY(-2px);box-shadow:0 8px 24px rgba(108,99,255,.3)}
 .gen-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
-.loading-plan{text-align:center;padding:40px;color:var(--text3)}
-.spin{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:sp 0.8s linear infinite;margin:0 auto 12px}
+
+/* ── Loading ── */
+.loading-wrap{text-align:center;padding:80px 20px;color:var(--text3)}
+.spin{width:56px;height:56px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:sp .8s linear infinite;margin:0 auto 20px}
 @keyframes sp{to{transform:rotate(360deg)}}
-.plan-summary{background:linear-gradient(135deg,rgba(108,99,255,.12),rgba(0,229,160,.06));border:1px solid rgba(108,99,255,.2);border-radius:var(--radius);padding:18px;margin-bottom:16px}
-.week-badge{display:inline-block;background:var(--primary);color:#fff;border-radius:20px;padding:3px 12px;font-size:.75rem;font-weight:700;margin-bottom:8px}
+
+/* ── Plan header ── */
+.plan-hero{background:linear-gradient(135deg,rgba(108,99,255,.18),rgba(0,229,160,.08));border:1px solid rgba(108,99,255,.25);border-radius:var(--radius);padding:28px;margin-bottom:20px}
+.plan-hero-title{font-family:var(--font-head);font-size:1.5rem;font-weight:900;margin-bottom:8px}
+.plan-hero-sub{font-size:.9rem;color:var(--text2);line-height:1.6;margin-bottom:14px}
+.plan-badges{display:flex;flex-wrap:wrap;gap:8px}
+.pbadge{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:20px;font-size:.75rem;font-weight:700;background:rgba(108,99,255,.15);color:#9b93ff;border:1px solid rgba(108,99,255,.2)}
+
+/* ── Tabs ── */
+.plan-tabs{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:20px;overflow-x:auto}
+.ptab{padding:10px 18px;font-size:.84rem;font-weight:600;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;margin-bottom:-2px;white-space:nowrap}
+.ptab.active{color:var(--primary);border-bottom-color:var(--primary)}
+.ptab-panel{display:none}
+.ptab-panel.active{display:block}
+
+/* ── Daily Schedule ── */
+.schedule-list{display:flex;flex-direction:column;gap:12px}
+.sched-item{display:grid;grid-template-columns:110px 1fr;gap:0;border:1.5px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;transition:all .2s}
+.sched-item:hover{border-color:rgba(108,99,255,.35);transform:translateX(3px)}
+.sched-time{background:var(--bg3);padding:16px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-right:1px solid var(--border);min-width:110px}
+.sched-time-text{font-size:.72rem;font-weight:700;color:var(--primary);line-height:1.3}
+.sched-dur{font-size:.68rem;color:var(--text3);margin-top:4px}
+.sched-cat-dot{width:8px;height:8px;border-radius:50%;margin-top:6px}
+.sched-body{padding:14px 16px}
+.sched-title{font-weight:800;font-size:.92rem;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.sched-cat-badge{font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:20px;border:1px solid}
+.sched-desc{font-size:.83rem;color:var(--text2);line-height:1.6;margin-bottom:8px}
+.sched-why{font-size:.76rem;color:var(--text3);font-style:italic;padding:6px 10px;background:rgba(108,99,255,.06);border-radius:6px;border-left:2px solid var(--primary);margin-bottom:8px}
+.sched-tips{display:flex;flex-wrap:wrap;gap:6px}
+.sched-tip{font-size:.72rem;background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:3px 8px;color:var(--text3)}
+
+/* ── Nutrition ── */
+.meal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px}
+.meal-card{border:1.5px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;background:var(--bg2)}
+.meal-card-head{padding:10px 14px;background:var(--bg3);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.meal-name{font-weight:800;font-size:.85rem}
+.meal-time{font-size:.74rem;color:var(--text3)}
+.meal-body{padding:12px 14px}
+.meal-food-list{margin-bottom:10px}
+.meal-food{font-size:.8rem;color:var(--text2);padding:2px 0;display:flex;align-items:flex-start;gap:6px}
+.meal-food::before{content:"✓";color:var(--accent);font-weight:700;flex-shrink:0;margin-top:1px}
+.meal-avoid{margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+.meal-avoid-label{font-size:.7rem;font-weight:700;color:#ff7b7b;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.meal-avoid-item{font-size:.76rem;color:var(--text3);display:flex;align-items:flex-start;gap:5px}
+.meal-avoid-item::before{content:"✗";color:#ff7b7b;font-weight:700;flex-shrink:0}
+.meal-why{font-size:.74rem;color:var(--text3);font-style:italic;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+.nutrition-principles{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.np-item{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;background:var(--bg3);border-radius:var(--radius-sm);border-left:3px solid var(--primary);font-size:.84rem;color:var(--text2)}
+
+/* ── Weekly grid ── */
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+@media(max-width:600px){.week-grid{grid-template-columns:repeat(4,1fr)}}
+.wday{background:var(--bg3);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 8px}
+.wday-name{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--primary);text-align:center;margin-bottom:6px}
+.wday-focus{font-size:.72rem;color:var(--text3);text-align:center;margin-bottom:8px;font-style:italic}
+.wday-act{font-size:.68rem;background:rgba(108,99,255,.08);border-radius:4px;padding:3px 5px;margin-bottom:3px;color:var(--text2);line-height:1.3}
+
+/* ── Milestones ── */
+.milestone-list{display:flex;flex-direction:column;gap:12px}
+.ms-item{display:grid;grid-template-columns:70px 1fr;gap:0;border:1.5px solid var(--border);border-radius:var(--radius-sm);overflow:hidden}
+.ms-week{background:linear-gradient(135deg,rgba(108,99,255,.2),rgba(0,229,160,.1));padding:16px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-right:1px solid var(--border)}
+.ms-week-num{font-family:var(--font-head);font-size:1.3rem;font-weight:900;color:var(--primary)}
+.ms-week-label{font-size:.65rem;color:var(--text3);text-transform:uppercase;letter-spacing:.05em}
+.ms-body{padding:14px 16px}
+.ms-goal{font-weight:700;font-size:.88rem;margin-bottom:6px}
+.ms-reward{font-size:.78rem;color:var(--accent);display:flex;align-items:center;gap:5px}
+
+/* ── Habit cards ── */
+.habits-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:620px){.habits-grid{grid-template-columns:1fr}}
+.hcard{border:1.5px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:all .25s;background:var(--bg2)}
+.hcard:hover{border-color:rgba(108,99,255,.45);transform:translateY(-3px);box-shadow:0 8px 24px rgba(108,99,255,.12)}
+.hcard-bar{height:4px}
+.bar-health{background:linear-gradient(90deg,#00e5a0,#00bcd4)}
+.bar-fitness{background:linear-gradient(90deg,#ff6b6b,#ff9500)}
+.bar-study{background:linear-gradient(90deg,#6c63ff,#a78bfa)}
+.bar-productivity{background:linear-gradient(90deg,#ffba26,#ff9500)}
+.bar-general{background:linear-gradient(90deg,#8a9ec8,#6c63ff)}
+.hcard-body{padding:14px 16px}
+.hcard-title{font-weight:800;font-size:.9rem;margin-bottom:8px}
+.hcard-meta{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.hcard-cat{font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:20px;background:rgba(108,99,255,.1);color:#9b93ff;border:1px solid rgba(108,99,255,.2)}
+.diff-easy{font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:20px;background:rgba(0,229,160,.1);color:var(--accent);border:1px solid rgba(0,229,160,.2)}
+.diff-medium{font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:20px;background:rgba(255,186,38,.1);color:#ffba26;border:1px solid rgba(255,186,38,.2)}
+.diff-hard{font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:20px;background:rgba(255,107,107,.1);color:#ff7b7b;border:1px solid rgba(255,107,107,.2)}
+.hcard-how{font-size:.8rem;color:var(--text2);line-height:1.55;margin-bottom:10px}
+.hcard-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.hchip{font-size:.71rem;padding:2px 8px;background:var(--bg3);border:1px solid var(--border);border-radius:20px;color:var(--text3)}
+.hcard-foot{padding:8px 16px;background:var(--bg3);border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.add-btn{padding:6px 16px;background:rgba(0,229,160,.12);border:1.5px solid rgba(0,229,160,.3);border-radius:var(--radius-sm);color:var(--accent);font-size:.78rem;font-weight:700;cursor:pointer;transition:all .2s}
+.add-btn:hover:not(.added){background:rgba(0,229,160,.22)}
+.add-btn.added{opacity:.5;cursor:default}
+.add-all-btn{padding:9px 18px;background:var(--primary);border:none;border-radius:var(--radius-sm);color:#fff;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .2s}
+.add-all-btn:hover{opacity:.85}
+
+/* ── Do-not & Mindset ── */
+.dont-list{display:flex;flex-direction:column;gap:8px}
+.dont-item{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;background:rgba(255,107,107,.05);border:1px solid rgba(255,107,107,.15);border-radius:var(--radius-sm);font-size:.84rem;color:var(--text2)}
+.dont-x{color:#ff7b7b;font-weight:800;flex-shrink:0;font-size:1rem}
+.mindset-list{display:flex;flex-direction:column;gap:8px}
+.mindset-item{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;background:rgba(0,229,160,.05);border:1px solid rgba(0,229,160,.15);border-radius:var(--radius-sm);font-size:.84rem;color:var(--text2)}
+
+/* ── Saved plans ── */
+.saved-plan-item{padding:12px 16px;border:1.5px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;transition:all .2s;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.saved-plan-item:hover{border-color:var(--primary);background:rgba(108,99,255,.05)}
+.sp-del{padding:4px 10px;background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.2);border-radius:6px;color:#ff7b7b;font-size:.74rem;cursor:pointer;transition:all .2s}
 </style>
 </head>
 <body>
 <script src="js/app.js"></script>
+<script src="js/translations.js"></script>
 <script>var token=requireAuth();</script>
+
 <header class="navbar">
   <div class="logo">HabitFlow+</div>
-  <div class="menu-icon" onclick="toggleMenu()">&#9776;</div>
-<nav class="nav-links" id="navLinks">
+  <div class="menu-icon" onclick="toggleMenu()">☰</div>
+  <nav class="nav-links" id="navLinks">
     <a href="dashboard.html">Dashboard</a>
     <a href="analytics.html">Analytics</a>
     <div class="nav-dropdown">
@@ -68,343 +189,489 @@
     <a href="#" onclick="logout()" style="color:var(--warn);">Logout</a>
   </nav>
 </header>
-<div class="container-wide" style="padding-top:20px">
-  <div class="page-header" style="margin-bottom:16px">
-    <h1>&#127775; AI Habit Plan Generator</h1>
-    <p>Tell the AI your goal and it builds a full personalised habit plan for you</p>
+
+<div class="container" style="padding-top:20px;max-width:900px">
+  <div class="page-header" style="margin-bottom:8px">
+    <h1>✨ AI Life Planner</h1>
+    <p>Get a complete personalised plan — daily schedule, diet, workouts, milestones & more</p>
   </div>
-  <div class="planner-layout">
-    <div>
-      <div class="card" style="margin-bottom:20px">
-        <h3 style="margin-bottom:16px">&#127919; What is your main goal?</h3>
-        <div id="goalTags">
-          <span class="goal-tag" data-goal="Lose weight and get fit">&#127939; Lose weight &amp; get fit</span>
-          <span class="goal-tag" data-goal="Study better and ace my exams">&#128218; Ace my exams</span>
-          <span class="goal-tag" data-goal="Build mental strength and reduce stress">&#129504; Reduce stress</span>
-          <span class="goal-tag" data-goal="Be more productive and stop procrastinating">&#9889; Stop procrastinating</span>
-          <span class="goal-tag" data-goal="Improve my health and energy levels">&#127822; Improve health &amp; energy</span>
-          <span class="goal-tag" data-goal="Build better sleep habits">&#127774; Better sleep</span>
-          <span class="goal-tag" data-goal="Learn a new skill or hobby">&#127381; Learn a new skill</span>
-          <span class="goal-tag" data-goal="Become more consistent and disciplined">&#128170; Build discipline</span>
-        </div>
-        <div class="form-group" style="margin-top:16px">
-          <label>Or describe your own goal</label>
-          <input type="text" id="customGoal" placeholder="e.g. Train for a marathon, become a better coder..."/>
-        </div>
-        <div class="form-group">
-          <label>Plan Duration</label>
-          <select id="planDuration">
-            <option value="1 week">1 Week — Quick Start</option>
-            <option value="30 days" selected>30 Days — Build the habit</option>
-            <option value="3 months">3 Months — Deep transformation</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Daily time available</label>
-          <select id="planTime">
-            <option value="15 minutes">15 minutes — Minimal</option>
-            <option value="30 minutes" selected>30 minutes — Moderate</option>
-            <option value="1 hour">1 hour — Committed</option>
-            <option value="2+ hours">2+ hours — All in</option>
-          </select>
-        </div>
-        <button class="gen-btn" id="genBtn" onclick="generatePlan()">&#9889; Generate My Habit Plan</button>
+
+  <div class="wizard-steps" id="wizardSteps">
+    <div class="wstep active" id="ws1"><span class="wstep-num">🎯</span>Goal</div>
+    <div class="wstep" id="ws2"><span class="wstep-num">⚙️</span>Your Day</div>
+    <div class="wstep" id="ws3"><span class="wstep-num">✨</span>Your Plan</div>
+  </div>
+
+  <!-- Step 1 -->
+  <div id="step1">
+    <div class="card">
+      <h3 style="margin-bottom:6px">What do you want to achieve?</h3>
+      <p style="font-size:.85rem;color:var(--text3);margin-bottom:16px">Pick one — the AI will build a complete life plan around it</p>
+      <div class="goal-grid">
+        <div class="goal-card" data-goal="Lose weight and get fit"><div class="gc-icon">🏃</div><div class="gc-label">Lose Weight</div><div class="gc-sub">Workouts + diet plan</div></div>
+        <div class="goal-card" data-goal="Build muscle and get stronger"><div class="gc-icon">💪</div><div class="gc-label">Build Muscle</div><div class="gc-sub">Strength + nutrition</div></div>
+        <div class="goal-card" data-goal="Study better and ace my exams"><div class="gc-icon">📚</div><div class="gc-label">Ace Exams</div><div class="gc-sub">Study system + focus</div></div>
+        <div class="goal-card" data-goal="Reduce stress and improve mental health"><div class="gc-icon">🧘</div><div class="gc-label">Reduce Stress</div><div class="gc-sub">Mindfulness + sleep</div></div>
+        <div class="goal-card" data-goal="Be more productive and stop procrastinating"><div class="gc-icon">⚡</div><div class="gc-label">Beat Procrastination</div><div class="gc-sub">Deep work + systems</div></div>
+        <div class="goal-card" data-goal="Improve my health and boost energy levels"><div class="gc-icon">🌿</div><div class="gc-label">Boost Energy</div><div class="gc-sub">Diet + lifestyle</div></div>
+        <div class="goal-card" data-goal="Build better sleep habits and sleep schedule"><div class="gc-icon">🌙</div><div class="gc-label">Better Sleep</div><div class="gc-sub">Sleep hygiene plan</div></div>
+        <div class="goal-card" data-goal="Build discipline and become more consistent"><div class="gc-icon">🔥</div><div class="gc-label">Build Discipline</div><div class="gc-sub">Mindset + routines</div></div>
+      </div>
+      <div class="form-group" style="margin-top:8px;margin-bottom:0">
+        <label>Or write your own goal</label>
+        <input type="text" id="customGoal" placeholder="e.g. Train for a 5K, become a better coder, learn guitar..." oninput="onCustomGoalType()"/>
       </div>
     </div>
-    <div>
-      <div id="planOutput">
-        <div class="card" style="text-align:center;padding:48px;color:var(--text3)">
-          <div style="font-size:3rem;margin-bottom:16px">&#127775;</div>
-          <p style="font-size:.9rem">Select your goal on the left and click<br><strong style="color:var(--text)">Generate My Habit Plan</strong> to get a personalised plan from AI</p>
+    <button class="gen-btn" onclick="goStep2()">Continue →</button>
+  </div>
+
+  <!-- Step 2 -->
+  <div id="step2" style="display:none">
+    <div class="card" style="margin-bottom:16px">
+      <h3 style="margin-bottom:16px">⚙️ Tell us about your day</h3>
+      <p style="font-size:.84rem;color:var(--text3);margin-bottom:16px">The more accurate this is, the better your plan will be</p>
+
+      <div class="config-row" style="margin-bottom:16px">
+        <div class="form-group" style="margin-bottom:0">
+          <label>I usually wake up at</label>
+          <input type="time" id="wakeTime" value="06:30"/>
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label>I usually sleep at</label>
+          <input type="time" id="sleepTime" value="22:30"/>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Free time available for habits each day</label>
+        <div class="option-pills" id="timePills">
+          <div class="opt-pill" data-val="15-20 minutes">15 min</div>
+          <div class="opt-pill sel" data-val="30-45 minutes">30-45 min</div>
+          <div class="opt-pill" data-val="1 hour">1 hour</div>
+          <div class="opt-pill" data-val="1.5-2 hours">2 hours</div>
+          <div class="opt-pill" data-val="3+ hours">3+ hours</div>
+        </div>
+      </div>
+
+      <div class="config-row">
+        <div class="form-group" style="margin-bottom:0">
+          <label>Your current fitness/experience level</label>
+          <div class="option-pills" id="levelPills">
+            <div class="opt-pill sel" data-val="Beginner">🌱 Beginner</div>
+            <div class="opt-pill" data-val="Intermediate">🔥 Intermediate</div>
+            <div class="opt-pill" data-val="Advanced">💎 Advanced</div>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label>Plan duration</label>
+          <div class="option-pills" id="durationPills">
+            <div class="opt-pill" data-val="1 week">1 Week</div>
+            <div class="opt-pill sel" data-val="30 days">30 Days</div>
+            <div class="opt-pill" data-val="3 months">3 Months</div>
+          </div>
         </div>
       </div>
     </div>
+    <div style="display:flex;gap:12px">
+      <button class="btn btn-ghost" style="flex:1" onclick="goStep1()">← Back</button>
+      <button class="gen-btn" style="flex:3;margin-top:0" id="genBtn" onclick="generatePlan()">✨ Build My Full Plan</button>
+    </div>
+  </div>
+
+  <!-- Step 3: Results -->
+  <div id="step3" style="display:none">
+    <div id="planOutput"></div>
+  </div>
+
+  <!-- Saved Plans -->
+  <div class="card" style="margin-top:24px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3 style="margin:0">📋 Saved Plans</h3>
+      <span style="font-size:.8rem;color:var(--text3)" id="savedCount">0 plans</span>
+    </div>
+    <div id="savedList"><p style="color:var(--text3);font-size:.85rem">Your generated plans will appear here.</p></div>
   </div>
 </div>
+
 <script>
-var selGoal="";
-document.querySelectorAll(".goal-tag").forEach(function(tag){
-  tag.onclick=function(){
-    document.querySelectorAll(".goal-tag").forEach(function(t){t.classList.remove("sel");});
-    tag.classList.add("sel");
-    selGoal=tag.dataset.goal;
+var selGoal="", planLevel="Beginner", planDuration="30 days", planTime="30-45 minutes";
+var currentPlan=null;
+
+/* ── Goal cards ── */
+document.querySelectorAll(".goal-card").forEach(function(c){
+  c.onclick=function(){
+    document.querySelectorAll(".goal-card").forEach(function(x){x.classList.remove("sel");});
+    c.classList.add("sel"); selGoal=c.dataset.goal;
     document.getElementById("customGoal").value="";
   };
 });
+function onCustomGoalType(){
+  document.querySelectorAll(".goal-card").forEach(function(x){x.classList.remove("sel");});
+  selGoal="";
+}
 
+/* ── Pills ── */
+function makePills(id,setter){
+  document.querySelectorAll("#"+id+" .opt-pill").forEach(function(p){
+    p.onclick=function(){
+      document.querySelectorAll("#"+id+" .opt-pill").forEach(function(x){x.classList.remove("sel");});
+      p.classList.add("sel"); setter(p.dataset.val);
+    };
+  });
+}
+makePills("timePills",   function(v){planTime=v;});
+makePills("levelPills",  function(v){planLevel=v;});
+makePills("durationPills",function(v){planDuration=v;});
+
+/* ── Wizard ── */
+function setWizard(n){
+  for(var i=1;i<=3;i++){
+    var el=document.getElementById("ws"+i);
+    el.classList.remove("active","done");
+    if(i<n)el.classList.add("done");
+    if(i===n)el.classList.add("active");
+  }
+}
+function goStep1(){
+  document.getElementById("step1").style.display="";
+  document.getElementById("step2").style.display="none";
+  document.getElementById("step3").style.display="none";
+  setWizard(1);
+}
+function goStep2(){
+  var goal=document.getElementById("customGoal").value.trim()||selGoal;
+  if(!goal){showToast("Please pick or describe a goal first","error");return;}
+  document.getElementById("step1").style.display="none";
+  document.getElementById("step2").style.display="";
+  document.getElementById("step3").style.display="none";
+  setWizard(2);
+}
+function goStep3(){
+  document.getElementById("step1").style.display="none";
+  document.getElementById("step2").style.display="none";
+  document.getElementById("step3").style.display="";
+  setWizard(3);
+}
+
+/* ── Generate ── */
 async function generatePlan(){
   var goal=document.getElementById("customGoal").value.trim()||selGoal;
-  if(!goal){showToast("Please select or type a goal first","error");return;}
-  var duration=document.getElementById("planDuration").value;
-  var time=document.getElementById("planTime").value;
+  if(!goal){showToast("No goal selected","error");return;}
+  var wakeTime=document.getElementById("wakeTime").value||"06:30";
+  var sleepTime=document.getElementById("sleepTime").value||"22:30";
 
-  document.getElementById("planOutput").innerHTML='<div class="loading-plan"><div class="spin"></div><p>Building your personalised habit plan...</p></div>';
   document.getElementById("genBtn").disabled=true;
+  goStep3();
 
-  var prompt="Create a detailed habit plan for someone whose goal is: "+goal+". Duration: "+duration+". Daily time available: "+time+". Return ONLY valid JSON with this structure: {title, summary, weeklyTheme, habits:[{title, category (Health/Study/Fitness/Productivity/General), duration, why, difficulty (easy/medium/hard), time}]}. Include 5-7 habits. No markdown, no extra text, just the JSON object.";
+  var wakeAmPm=formatTime(wakeTime), sleepAmPm=formatTime(sleepTime);
+  document.getElementById("planOutput").innerHTML=
+    '<div class="loading-wrap"><div class="spin"></div>'
+    +'<h3 style="margin-bottom:8px;color:var(--text)">Building your plan...</h3>'
+    +'<p>Creating a full day schedule from <strong>'+wakeAmPm+'</strong> to <strong>'+sleepAmPm+'</strong></p>'
+    +'<p style="margin-top:8px;font-size:.82rem;font-style:italic;color:var(--text3)">Goal: '+goal+'</p>'
+    +'<p style="margin-top:20px;font-size:.78rem;color:var(--text3)">This may take 15–20 seconds...</p></div>';
 
   try{
-    var res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,messages:[{role:"user",content:prompt}]})});
-    var data=await res.json();
-    var raw=data.content&&data.content[0]?data.content[0].text:"";
-    var clean=raw.replace(/```json|```/g,"").trim();
-    var plan=JSON.parse(clean);
-    renderPlan(plan,goal,duration);
+    var res=await fetch("https://habitflow-backend-iota.vercel.app//api/ai/plan",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
+      body:JSON.stringify({goal,timeAvailable:planTime,level:planLevel,duration:planDuration,wakeTime:wakeAmPm,sleepTime:sleepAmPm})
+    });
+    var plan=await res.json();
+    currentPlan=plan; currentPlan._goal=goal; currentPlan._duration=planDuration;
+    renderPlan(plan,goal);
   }catch(e){
-    document.getElementById("planOutput").innerHTML='<div class="card" style="text-align:center;padding:32px;color:var(--text3)"><p>Could not generate plan. Make sure the app is connected to the internet.</p></div>';
+    document.getElementById("planOutput").innerHTML=
+      '<div class="card" style="text-align:center;padding:48px"><p style="color:var(--warn)">⚠️ Could not reach server.<br>Make sure your backend is running on port 5000.</p>'
+      +'<button class="btn btn-ghost" style="margin-top:16px" onclick="goStep2()">← Go Back</button></div>';
   }
   document.getElementById("genBtn").disabled=false;
 }
 
-function renderPlan(plan,goal,duration){
-  var diffColor={easy:"var(--accent)",medium:"#ffba26",hard:"#ff7b7b"};
-  var html='<div class="plan-summary">'
-    +'<div class="week-badge">&#127775; '+duration+' Plan</div>'
-    +'<h3 style="margin-bottom:8px">'+plan.title+'</h3>'
-    +'<p style="font-size:.87rem;color:var(--text2)">'+plan.summary+'</p>'
-    +'<p style="font-size:.82rem;margin-top:10px;color:var(--text3)"><strong style="color:var(--text)">Week 1 focus:</strong> '+plan.weeklyTheme+'</p>'
-    +'</div>';
-
-  html+=plan.habits.map(function(h){
-    var cat=h.category||"General";
-    var dc=diffColor[h.difficulty]||"#8a9ec8";
-    return '<div class="habit-plan-card">'
-      +'<div class="hpc-head">'
-        +'<div>'
-          +'<span style="font-weight:700;font-size:.9rem">'+h.title+'</span>'
-          +'<span class="hpc-tag" style="margin-left:8px">'+cat+'</span>'
-        +'</div>'
-        +'<div style="display:flex;align-items:center;gap:8px">'
-          +'<span style="font-size:.75rem;font-weight:700;color:'+dc+'">'+h.difficulty+'</span>'
-          +'<button class="add-habit-btn" data-title="'+h.title+'" data-cat="'+cat+'" onclick="addHabit(this)">+ Add</button>'
-        +'</div>'
-      +'</div>'
-      +'<div class="hpc-body">'
-        +'<p>'+h.why+'</p>'
-        +'<p style="margin-top:6px;font-size:.78rem;color:var(--text3)">&#9201; '+h.duration+' &nbsp;&#127775; Best time: '+h.time+'</p>'
-      +'</div>'
-    +'</div>';
-  }).join("");
-
-  document.getElementById("planOutput").innerHTML=html;
+function formatTime(t){
+  if(!t)return t;
+  var parts=t.split(":");
+  var h=parseInt(parts[0]), m=parts[1];
+  var ampm=h>=12?"PM":"AM";
+  var h12=h%12||12;
+  return h12+":"+m+" "+ampm;
 }
 
-async function addHabit(btn){
-  if(btn.classList.contains("added"))return;
-  var title=btn.dataset.title;
-  var cat=btn.dataset.cat;
-  try{
-    var res=await fetch("http://localhost:5000/api/habits",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({title:title,category:cat})});
-    if(res.ok){btn.textContent="Added ✓";btn.classList.add("added");showToast(title+" added to your habits!");}
-    else showToast("Could not add habit","error");
-  }catch(e){showToast("Server error","error");}
-}
-
-(function(){var th=localStorage.getItem("theme")||"dark";var b=document.getElementById("themeToggleBtn");if(b)b.textContent=th==="dark"?"Light":"Dark";})();
-</script>
-</body></html><!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8"/><title>Habit Planner | HabitFlow+</title>
-<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<link rel="stylesheet" href="css/style.css"/>
-<style>
-.planner-layout{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-@media(max-width:768px){.planner-layout{grid-template-columns:1fr}}
-.goal-tag{display:inline-block;padding:7px 16px;border-radius:20px;border:1.5px solid var(--border);font-size:.82rem;font-weight:600;cursor:pointer;transition:all var(--transition);color:var(--text2);margin:4px}
-.goal-tag:hover{border-color:var(--primary);color:var(--primary)}
-.goal-tag.sel{background:var(--primary);border-color:var(--primary);color:#fff}
-.habit-plan-card{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:12px;transition:all var(--transition)}
-.habit-plan-card:hover{border-color:rgba(108,99,255,.35);transform:translateX(3px)}
-.hpc-head{padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
-.hpc-body{padding:12px 16px;font-size:.84rem;color:var(--text2);line-height:1.6}
-.hpc-tag{font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:20px;background:rgba(108,99,255,.1);color:#9b93ff;border:1px solid rgba(108,99,255,.2)}
-.add-habit-btn{padding:6px 14px;background:rgba(0,229,160,.1);border:1px solid rgba(0,229,160,.25);border-radius:var(--radius-sm);color:var(--accent);font-size:.78rem;font-weight:700;cursor:pointer;transition:all var(--transition)}
-.add-habit-btn:hover{background:rgba(0,229,160,.2)}
-.add-habit-btn.added{opacity:.5;cursor:default}
-.gen-btn{width:100%;padding:14px;font-size:1rem;font-weight:700;background:linear-gradient(135deg,var(--primary),var(--accent));border:none;border-radius:var(--radius);color:#fff;cursor:pointer;transition:all var(--transition);margin-top:12px}
-.gen-btn:hover{opacity:.9;transform:translateY(-1px)}
-.gen-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
-.loading-plan{text-align:center;padding:40px;color:var(--text3)}
-.spin{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:sp 0.8s linear infinite;margin:0 auto 12px}
-@keyframes sp{to{transform:rotate(360deg)}}
-.plan-summary{background:linear-gradient(135deg,rgba(108,99,255,.12),rgba(0,229,160,.06));border:1px solid rgba(108,99,255,.2);border-radius:var(--radius);padding:18px;margin-bottom:16px}
-.week-badge{display:inline-block;background:var(--primary);color:#fff;border-radius:20px;padding:3px 12px;font-size:.75rem;font-weight:700;margin-bottom:8px}
-</style>
-</head>
-<body>
-<script src="js/app.js"></script>
-<script src="js/translations.js"></script>
-<script>var token=requireAuth();</script>
-<header class="navbar">
-  <div class="logo">HabitFlow+</div>
-  <div class="menu-icon" onclick="toggleMenu()">&#9776;</div>
-<nav class="nav-links" id="navLinks">
-    <a href="dashboard.html">Dashboard</a>
-    <a href="analytics.html">Analytics</a>
-    <div class="nav-dropdown">
-      <button class="nav-dropdown-btn" onclick="toggleDropdown('featDropdown')">Features <span class="chevron">&#9660;</span></button>
-      <div class="dropdown-menu" id="featDropdown">
-        <span class="dropdown-section-label">Track</span>
-        <a href="calendar.html">&#128197; Calendar</a>
-        <a href="journal.html">&#128221; Daily Journal</a>
-        <a href="photo.html">&#128248; Photo Proof</a>
-        <div class="dropdown-divider"></div>
-        <span class="dropdown-section-label">Productivity</span>
-        <a href="timer.html">&#9201; Focus Timer</a>
-        <a href="routines.html">&#127774; Routines</a>
-        <a href="challenges.html">&#129309; Challenges</a>
-        <a href="boss.html">&#128122; Boss Battle</a>
-        <div class="dropdown-divider"></div>
-        <span class="dropdown-section-label">AI Features</span>
-        <a href="coach.html">&#129302; Habit Coach</a>
-        <a href="planner.html">&#127775; Habit Planner</a>
-        <a href="suggest.html">&#129504; AI Suggestions</a>
-        <div class="dropdown-divider"></div>
-        <span class="dropdown-section-label">Insights</span>
-        <a href="leaderboard.html">&#127942; Leaderboard</a>
-        <a href="report.html">&#128202; Weekly Report</a>
-        <a href="roadmap.html">&#128506; Roadmap</a>
-        <a href="partner.html">&#129309; Accountability</a>
-      </div>
-    </div>
-    <a href="profile.html">Profile</a>
-    <button class="theme-toggle" id="themeToggleBtn" onclick="toggleDarkMode()">&#9728;&#65039; Light</button>
-    <a href="#" onclick="logout()" style="color:var(--warn);" id="logoutLink">Logout</a>
-  </nav>
-</header>
-<div class="container-wide" style="padding-top:20px">
-  <div class="page-header" style="margin-bottom:16px">
-    <h1>&#127775; AI Habit Plan Generator</h1>
-    <p>Tell the AI your goal and it builds a full personalised habit plan for you</p>
-  </div>
-  <div class="planner-layout">
-    <div>
-      <div class="card" style="margin-bottom:20px">
-        <h3 style="margin-bottom:16px">&#127919; What is your main goal?</h3>
-        <div id="goalTags">
-          <span class="goal-tag" data-goal="Lose weight and get fit">&#127939; Lose weight &amp; get fit</span>
-          <span class="goal-tag" data-goal="Study better and ace my exams">&#128218; Ace my exams</span>
-          <span class="goal-tag" data-goal="Build mental strength and reduce stress">&#129504; Reduce stress</span>
-          <span class="goal-tag" data-goal="Be more productive and stop procrastinating">&#9889; Stop procrastinating</span>
-          <span class="goal-tag" data-goal="Improve my health and energy levels">&#127822; Improve health &amp; energy</span>
-          <span class="goal-tag" data-goal="Build better sleep habits">&#127774; Better sleep</span>
-          <span class="goal-tag" data-goal="Learn a new skill or hobby">&#127381; Learn a new skill</span>
-          <span class="goal-tag" data-goal="Become more consistent and disciplined">&#128170; Build discipline</span>
-        </div>
-        <div class="form-group" style="margin-top:16px">
-          <label>Or describe your own goal</label>
-          <input type="text" id="customGoal" placeholder="e.g. Train for a marathon, become a better coder..."/>
-        </div>
-        <div class="form-group">
-          <label>Plan Duration</label>
-          <select id="planDuration">
-            <option value="1 week">1 Week — Quick Start</option>
-            <option value="30 days" selected>30 Days — Build the habit</option>
-            <option value="3 months">3 Months — Deep transformation</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Daily time available</label>
-          <select id="planTime">
-            <option value="15 minutes">15 minutes — Minimal</option>
-            <option value="30 minutes" selected>30 minutes — Moderate</option>
-            <option value="1 hour">1 hour — Committed</option>
-            <option value="2+ hours">2+ hours — All in</option>
-          </select>
-        </div>
-        <button class="gen-btn" id="genBtn" onclick="generatePlan()">&#9889; Generate My Habit Plan</button>
-      </div>
-    </div>
-    <div>
-      <div id="planOutput">
-        <div class="card" style="text-align:center;padding:48px;color:var(--text3)">
-          <div style="font-size:3rem;margin-bottom:16px">&#127775;</div>
-          <p style="font-size:.9rem">Select your goal on the left and click<br><strong style="color:var(--text)">Generate My Habit Plan</strong> to get a personalised plan from AI</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-<script>
-var selGoal="";
-document.querySelectorAll(".goal-tag").forEach(function(tag){
-  tag.onclick=function(){
-    document.querySelectorAll(".goal-tag").forEach(function(t){t.classList.remove("sel");});
-    tag.classList.add("sel");
-    selGoal=tag.dataset.goal;
-    document.getElementById("customGoal").value="";
+/* ── Render Plan ── */
+function renderPlan(plan,goal){
+  var catColors={
+    "Morning Routine":"rgba(255,186,38,.15)","Workout":"rgba(255,107,107,.15)",
+    "Nutrition":"rgba(0,229,160,.15)","Study":"rgba(108,99,255,.15)",
+    "Work":"rgba(108,99,255,.15)","Self-Care":"rgba(0,229,160,.12)",
+    "Evening Routine":"rgba(138,158,200,.15)"
   };
-});
+  var catTextColors={
+    "Morning Routine":"#ffba26","Workout":"#ff7b7b","Nutrition":"var(--accent)",
+    "Study":"#9b93ff","Work":"#9b93ff","Self-Care":"var(--accent)","Evening Routine":"#8a9ec8"
+  };
+  var catDot={
+    "Morning Routine":"#ffba26","Workout":"#ff7b7b","Nutrition":"#00e5a0",
+    "Study":"#6c63ff","Work":"#6c63ff","Self-Care":"#00e5a0","Evening Routine":"#8a9ec8"
+  };
 
-async function generatePlan(){
-  var goal=document.getElementById("customGoal").value.trim()||selGoal;
-  if(!goal){showToast("Please select or type a goal first","error");return;}
-  var duration=document.getElementById("planDuration").value;
-  var time=document.getElementById("planTime").value;
+  var html='';
 
-  document.getElementById("planOutput").innerHTML='<div class="loading-plan"><div class="spin"></div><p>Building your personalised habit plan...</p></div>';
-  document.getElementById("genBtn").disabled=true;
-
-  var prompt="Create a detailed habit plan for someone whose goal is: "+goal+". Duration: "+duration+". Daily time available: "+time+". Return ONLY valid JSON with this structure: {title, summary, weeklyTheme, habits:[{title, category (Health/Study/Fitness/Productivity/General), duration, why, difficulty (easy/medium/hard), time}]}. Include 5-7 habits. No markdown, no extra text, just the JSON object.";
-
-  try{
-    var res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,messages:[{role:"user",content:prompt}]})});
-    var data=await res.json();
-    var raw=data.content&&data.content[0]?data.content[0].text:"";
-    var clean=raw.replace(/```json|```/g,"").trim();
-    var plan=JSON.parse(clean);
-    renderPlan(plan,goal,duration);
-  }catch(e){
-    document.getElementById("planOutput").innerHTML='<div class="card" style="text-align:center;padding:32px;color:var(--text3)"><p>Could not generate plan. Make sure the app is connected to the internet.</p></div>';
-  }
-  document.getElementById("genBtn").disabled=false;
-}
-
-function renderPlan(plan,goal,duration){
-  var diffColor={easy:"var(--accent)",medium:"#ffba26",hard:"#ff7b7b"};
-  var html='<div class="plan-summary">'
-    +'<div class="week-badge">&#127775; '+duration+' Plan</div>'
-    +'<h3 style="margin-bottom:8px">'+plan.title+'</h3>'
-    +'<p style="font-size:.87rem;color:var(--text2)">'+plan.summary+'</p>'
-    +'<p style="font-size:.82rem;margin-top:10px;color:var(--text3)"><strong style="color:var(--text)">Week 1 focus:</strong> '+plan.weeklyTheme+'</p>'
+  // Hero
+  html+='<div class="plan-hero">'
+    +'<div class="plan-badges">'
+    +'<span class="pbadge">✨ '+planDuration+'</span>'
+    +'<span class="pbadge">📊 '+planLevel+'</span>'
+    +'<span class="pbadge">⏱ '+planTime+'</span>'
+    +(plan.source==="local"?'<span class="pbadge" style="color:#ffba26;border-color:rgba(255,186,38,.3);background:rgba(255,186,38,.1)">⚡ Smart Fallback</span>':'<span class="pbadge" style="color:var(--accent);border-color:rgba(0,229,160,.3);background:rgba(0,229,160,.1)">🤖 AI Generated</span>')
+    +'</div>'
+    +'<div class="plan-hero-title">'+(plan.planTitle||plan.title||"Your Transformation Plan")+'</div>'
+    +'<div class="plan-hero-sub">'+(plan.summary||"")+'</div>'
+    +(plan.weeklyGoal?'<div style="background:rgba(0,229,160,.1);border:1px solid rgba(0,229,160,.2);border-radius:var(--radius-sm);padding:10px 14px;font-size:.84rem;color:var(--accent);margin-top:12px"><strong>Week 1 Goal:</strong> '+(plan.weeklyGoal)+'</div>':'')
     +'</div>';
 
-  html+=plan.habits.map(function(h){
+  // Tabs
+  var tabs=[
+    {id:"schedTab",  label:"📅 Daily Schedule"},
+    {id:"habitsTab", label:"✅ Habits ("+((plan.habits||[]).length)+")"},
+    {id:"nutTab",    label:"🥗 Nutrition"},
+    {id:"weekTab",   label:"📆 Weekly Plan"},
+    {id:"msTab",     label:"🏆 Milestones"},
+    {id:"mindTab",   label:"🧠 Mindset"}
+  ];
+  html+='<div class="plan-tabs">';
+  tabs.forEach(function(t,i){html+='<div class="ptab'+(i===0?" active":"")+'" onclick="switchTab(this,\''+t.id+'\')">'+t.label+'</div>';});
+  html+='</div>';
+
+  /* ── Tab: Daily Schedule ── */
+  html+='<div class="ptab-panel active" id="schedTab">';
+  html+='<div class="schedule-list">';
+  (plan.dailySchedule||[]).forEach(function(s){
+    var bg=catColors[s.category]||"rgba(108,99,255,.08)";
+    var tc=catTextColors[s.category]||"#9b93ff";
+    var dc=catDot[s.category]||"#9b93ff";
+    html+='<div class="sched-item">'
+      +'<div class="sched-time" style="background:'+bg+'">'
+        +'<div class="sched-time-text">'+s.timeSlot.replace(" – ","<br>–<br>")+'</div>'
+        +(s.duration?'<div class="sched-dur">'+s.duration+'</div>':'')
+        +'<div class="sched-cat-dot" style="background:'+dc+'"></div>'
+      +'</div>'
+      +'<div class="sched-body">'
+        +'<div class="sched-title">'
+          +s.activity
+          +'<span class="sched-cat-badge" style="color:'+tc+';border-color:'+tc+'20;background:'+bg+'">'+s.category+'</span>'
+        +'</div>'
+        +'<div class="sched-desc">'+s.description+'</div>'
+        +(s.whyItMatters?'<div class="sched-why">💡 '+s.whyItMatters+'</div>':'')
+        +((s.tips&&s.tips.length)?'<div class="sched-tips">'+s.tips.map(function(t){return '<span class="sched-tip">→ '+t+'</span>';}).join("")+'</div>':'')
+      +'</div>'
+    +'</div>';
+  });
+  html+='</div></div>';
+
+  /* ── Tab: Habits ── */
+  var barMap={Health:"bar-health",Fitness:"bar-fitness",Study:"bar-study",Productivity:"bar-productivity",General:"bar-general"};
+  var diffMap={Easy:"diff-easy",Medium:"diff-medium",Hard:"diff-hard",easy:"diff-easy",medium:"diff-medium",hard:"diff-hard"};
+  html+='<div class="ptab-panel" id="habitsTab">';
+  html+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">'
+    +'<span style="font-size:.84rem;color:var(--text3)">'+(plan.habits||[]).length+' trackable habits</span>'
+    +'<button class="add-all-btn" onclick="addAllHabits()">⚡ Add All to Tracker</button>'
+    +'</div>';
+  html+='<div class="habits-grid">';
+  (plan.habits||[]).forEach(function(h,i){
     var cat=h.category||"General";
-    var dc=diffColor[h.difficulty]||"#8a9ec8";
-    return '<div class="habit-plan-card">'
-      +'<div class="hpc-head">'
-        +'<div>'
-          +'<span style="font-weight:700;font-size:.9rem">'+h.title+'</span>'
-          +'<span class="hpc-tag" style="margin-left:8px">'+cat+'</span>'
+    var diff=h.difficulty||"Easy";
+    html+='<div class="hcard" id="hcard'+i+'">'
+      +'<div class="hcard-bar '+(barMap[cat]||"bar-general")+'"></div>'
+      +'<div class="hcard-body">'
+        +'<div class="hcard-title">'+h.title+'</div>'
+        +'<div class="hcard-meta">'
+          +'<span class="hcard-cat">'+cat+'</span>'
+          +'<span class="'+(diffMap[diff]||"diff-easy")+'">'+diff+'</span>'
         +'</div>'
-        +'<div style="display:flex;align-items:center;gap:8px">'
-          +'<span style="font-size:.75rem;font-weight:700;color:'+dc+'">'+h.difficulty+'</span>'
-          +'<button class="add-habit-btn" data-title="'+h.title+'" data-cat="'+cat+'" onclick="addHabit(this)">+ Add</button>'
+        +'<div class="hcard-chips">'
+          +(h.timeMinutes?'<span class="hchip">🕐 '+h.timeMinutes+' min</span>':'')
+          +(h.reminderTime?'<span class="hchip">⏰ '+h.reminderTime+'</span>':'')
+          +'<span class="hchip">+'+(diff==="Hard"?30:diff==="Medium"?20:10)+' XP/day</span>'
         +'</div>'
+        +(h.howTo?'<div class="hcard-how">'+h.howTo+'</div>':'<div class="hcard-how">'+h.why+'</div>')
       +'</div>'
-      +'<div class="hpc-body">'
-        +'<p>'+h.why+'</p>'
-        +'<p style="margin-top:6px;font-size:.78rem;color:var(--text3)">&#9201; '+h.duration+' &nbsp;&#127775; Best time: '+h.time+'</p>'
+      +'<div class="hcard-foot">'
+        +'<span style="font-size:.75rem;color:var(--text3)">'+h.why+'</span>'
+        +'<button class="add-btn" id="addbtn'+i+'" data-title="'+encodeURIComponent(h.title)+'" data-cat="'+cat+'" data-idx="'+i+'" onclick="addHabit(this)">+ Add</button>'
       +'</div>'
     +'</div>';
-  }).join("");
+  });
+  html+='</div></div>';
+
+  /* ── Tab: Nutrition ── */
+  html+='<div class="ptab-panel" id="nutTab">';
+  if(plan.nutritionPlan){
+    var n=plan.nutritionPlan;
+    if(n.principles&&n.principles.length){
+      html+='<h4 style="margin-bottom:10px;font-size:.88rem">Core Principles</h4><div class="nutrition-principles">';
+      n.principles.forEach(function(p){html+='<div class="np-item">💚 '+p+'</div>';});
+      html+='</div>';
+    }
+    if(n.hydration){
+      html+='<div style="background:rgba(0,164,255,.08);border:1px solid rgba(0,164,255,.2);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:16px;font-size:.84rem;color:#64b5f6">💧 '+n.hydration+'</div>';
+    }
+    if(n.meals&&n.meals.length){
+      html+='<h4 style="margin-bottom:10px;font-size:.88rem">Meal Plan</h4><div class="meal-grid">';
+      n.meals.forEach(function(m){
+        html+='<div class="meal-card">'
+          +'<div class="meal-card-head"><span class="meal-name">'+m.meal+'</span><span class="meal-time">'+m.time+'</span></div>'
+          +'<div class="meal-body">'
+            +'<div class="meal-food-list">'+(m.foods||[]).map(function(f){return '<div class="meal-food">'+f+'</div>';}).join("")+'</div>'
+            +((m.avoid&&m.avoid.length)?'<div class="meal-avoid"><div class="meal-avoid-label">Avoid</div>'+(m.avoid||[]).map(function(a){return '<div class="meal-avoid-item">'+a+'</div>';}).join("")+'</div>':'')
+            +(m.why?'<div class="meal-why">'+m.why+'</div>':'')
+          +'</div>'
+        +'</div>';
+      });
+      html+='</div>';
+    }
+  }else{
+    html+='<div class="card" style="text-align:center;padding:32px;color:var(--text3)">Nutrition plan included when AI credits are available.</div>';
+  }
+  html+='</div>';
+
+  /* ── Tab: Weekly ── */
+  html+='<div class="ptab-panel" id="weekTab">';
+  if(plan.weeklyStructure){
+    html+='<div class="week-grid">';
+    ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"].forEach(function(d){
+      var info=plan.weeklyStructure[d]||{};
+      var short=d.slice(0,3);
+      html+='<div class="wday">'
+        +'<div class="wday-name">'+short+'</div>'
+        +(info.focus?'<div class="wday-focus">'+info.focus+'</div>':'')
+        +((info.keyActivities||[]).map(function(a){return '<div class="wday-act">'+a+'</div>';}).join(""))
+      +'</div>';
+    });
+    html+='</div>';
+  }else{
+    html+='<div class="card" style="text-align:center;padding:32px;color:var(--text3)">Weekly structure not available.</div>';
+  }
+  html+='</div>';
+
+  /* ── Tab: Milestones ── */
+  html+='<div class="ptab-panel" id="msTab"><div class="milestone-list">';
+  (plan.milestones||[]).forEach(function(m){
+    html+='<div class="ms-item">'
+      +'<div class="ms-week"><div class="ms-week-num">'+m.week+'</div><div class="ms-week-label">Week</div></div>'
+      +'<div class="ms-body">'
+        +'<div class="ms-goal">🎯 '+m.goal+'</div>'
+        +(m.reward?'<div class="ms-reward">🎁 Reward: '+m.reward+'</div>':'')
+      +'</div>'
+    +'</div>';
+  });
+  html+='</div></div>';
+
+  /* ── Tab: Mindset ── */
+  html+='<div class="ptab-panel" id="mindTab">';
+  if(plan.doNotList&&plan.doNotList.length){
+    html+='<h4 style="margin-bottom:10px;font-size:.88rem;color:#ff7b7b">❌ What NOT to do</h4><div class="dont-list">';
+    plan.doNotList.forEach(function(d){html+='<div class="dont-item"><span class="dont-x">✗</span>'+d+'</div>';});
+    html+='</div><br>';
+  }
+  if(plan.mindsetTips&&plan.mindsetTips.length){
+    html+='<h4 style="margin-bottom:10px;font-size:.88rem;color:var(--accent)">💚 Mindset Shifts</h4><div class="mindset-list">';
+    plan.mindsetTips.forEach(function(m){html+='<div class="mindset-item">💡 '+m+'</div>';});
+    html+='</div>';
+  }
+  html+='</div>';
+
+  // Action row
+  html+='<div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap">'
+    +'<button class="btn btn-ghost" style="flex:1" onclick="goStep1()">← New Plan</button>'
+    +'<button class="btn btn-ghost" style="flex:1" onclick="savePlan()">💾 Save Plan</button>'
+    +'</div>';
 
   document.getElementById("planOutput").innerHTML=html;
+  loadSavedPlans();
 }
 
+/* ── Tab switch ── */
+function switchTab(tab,panelId){
+  document.querySelectorAll(".ptab").forEach(function(t){t.classList.remove("active");});
+  document.querySelectorAll(".ptab-panel").forEach(function(p){p.classList.remove("active");});
+  tab.classList.add("active");
+  var p=document.getElementById(panelId);
+  if(p)p.classList.add("active");
+}
+
+/* ── Add habit ── */
 async function addHabit(btn){
   if(btn.classList.contains("added"))return;
-  var title=btn.dataset.title;
-  var cat=btn.dataset.cat;
+  var title=decodeURIComponent(btn.dataset.title), cat=btn.dataset.cat;
   try{
-    var res=await fetch("http://localhost:5000/api/habits",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({title:title,category:cat})});
-    if(res.ok){btn.textContent="Added ✓";btn.classList.add("added");showToast(title+" added to your habits!");}
-    else showToast("Could not add habit","error");
-  }catch(e){showToast("Server error","error");}
+    var res=await fetch("https://habitflow-backend-iota.vercel.app//api/habits",{method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
+      body:JSON.stringify({title,category:cat})});
+    if(res.ok){
+      btn.textContent="✓ Added"; btn.classList.add("added");
+      var card=document.getElementById("hcard"+btn.dataset.idx);
+      if(card)card.style.borderColor="rgba(0,229,160,.45)";
+      showToast(title+" added! ✓");
+    }else showToast("Could not add","error");
+  }catch(e){showToast("Server offline","error");}
+}
+async function addAllHabits(){
+  var btns=document.querySelectorAll(".add-btn:not(.added)");
+  if(!btns.length){showToast("All habits already added!","error");return;}
+  var count=0;
+  for(var btn of btns){
+    try{
+      var res=await fetch("https://habitflow-backend-iota.vercel.app//api/habits",{method:"POST",
+        headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
+        body:JSON.stringify({title:decodeURIComponent(btn.dataset.title),category:btn.dataset.cat})});
+      if(res.ok){btn.textContent="✓ Added";btn.classList.add("added");count++;}
+    }catch(e){}
+  }
+  showToast(count+" habits added to your tracker! 🎉");
 }
 
-(function(){var th=localStorage.getItem("theme")||"dark";var b=document.getElementById("themeToggleBtn");if(b)b.textContent=th==="dark"?"Light":"Dark";})();
+/* ── Save / Load plans ── */
+function savePlan(){
+  if(!currentPlan)return;
+  var saved=JSON.parse(localStorage.getItem("savedPlans")||"[]");
+  saved.unshift({id:Date.now(),title:currentPlan.planTitle||"My Plan",goal:currentPlan._goal||"",duration:currentPlan._duration||"",date:new Date().toLocaleDateString(),plan:currentPlan});
+  if(saved.length>5)saved=saved.slice(0,5);
+  localStorage.setItem("savedPlans",JSON.stringify(saved));
+  loadSavedPlans(); showToast("Plan saved! 💾");
+}
+function loadSavedPlans(){
+  var saved=JSON.parse(localStorage.getItem("savedPlans")||"[]");
+  document.getElementById("savedCount").textContent=saved.length+" plan"+(saved.length!==1?"s":"");
+  var el=document.getElementById("savedList");
+  if(!saved.length){el.innerHTML='<p style="color:var(--text3);font-size:.85rem">Your generated plans will appear here.</p>';return;}
+  el.innerHTML=saved.map(function(s){
+    return '<div class="saved-plan-item" onclick="loadSavedPlan('+s.id+')">'
+      +'<div><div style="font-weight:700;font-size:.88rem">'+s.title+'</div>'
+      +'<div style="font-size:.76rem;color:var(--text3);margin-top:2px">🎯 '+s.goal+' · '+s.date+'</div></div>'
+      +'<button class="sp-del" onclick="event.stopPropagation();deleteSavedPlan('+s.id+')">🗑</button>'
+    +'</div>';
+  }).join("");
+}
+function loadSavedPlan(id){
+  var saved=JSON.parse(localStorage.getItem("savedPlans")||"[]");
+  var entry=saved.find(function(s){return s.id===id;});
+  if(!entry)return;
+  currentPlan=entry.plan; goStep3();
+  renderPlan(entry.plan,entry.goal);
+  showToast("Plan loaded ✓");
+}
+function deleteSavedPlan(id){
+  var saved=JSON.parse(localStorage.getItem("savedPlans")||"[]").filter(function(s){return s.id!==id;});
+  localStorage.setItem("savedPlans",JSON.stringify(saved));
+  loadSavedPlans(); showToast("Deleted");
+}
+
+(function(){
+  var th=localStorage.getItem("theme")||"dark";
+  var b=document.getElementById("themeToggleBtn");
+  if(b)b.textContent=th==="dark"?"☀️ Light":"🌙 Dark";
+  loadSavedPlans();
+})();
 </script>
-</body></html>
+</body>
+</html>

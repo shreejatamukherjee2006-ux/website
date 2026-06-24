@@ -12,66 +12,75 @@
       gap: 20px;
       align-items: start;
     }
-
-    @media (max-width: 680px) {
-      .profile-layout { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 680px) { .profile-layout { grid-template-columns: 1fr; } }
 
     /* Avatar */
-    .avatar-card {
-      text-align: center;
-      padding: 32px 24px;
-    }
+    .avatar-card { text-align: center; padding: 32px 24px; }
 
+    .avatar-wrap {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 16px;
+      cursor: pointer;
+    }
     .avatar {
       width: 96px; height: 96px;
       border-radius: 50%;
       background: linear-gradient(135deg, var(--primary), var(--accent));
       display: flex; align-items: center; justify-content: center;
       font-family: var(--font-head);
-      font-size: 2.4rem;
-      font-weight: 800;
-      color: white;
-      margin: 0 auto 16px;
+      font-size: 2.4rem; font-weight: 800; color: white;
       box-shadow: 0 0 32px rgba(108,99,255,0.35);
+      overflow: hidden;
+      transition: filter 0.2s;
     }
-
-    .avatar-name {
-      font-family: var(--font-head);
-      font-size: 1.1rem;
-      font-weight: 700;
-      margin-bottom: 4px;
+    .avatar img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
     }
+    .avatar-wrap:hover .avatar { filter: brightness(0.7); }
+    .avatar-edit-icon {
+      position: absolute;
+      bottom: 2px; right: 2px;
+      width: 28px; height: 28px;
+      background: var(--primary);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      pointer-events: none;
+    }
+    .avatar-hint {
+      font-size: 0.75rem;
+      color: var(--text3);
+      margin-bottom: 12px;
+      margin-top: -8px;
+    }
+    #photoInput { display: none; }
 
+    .avatar-name { font-family: var(--font-head); font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; }
     .avatar-email { font-size: 0.84rem; color: var(--text3); }
-
     .profile-level {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(108,99,255,0.14);
-      border: 1px solid rgba(108,99,255,0.25);
-      border-radius: 20px;
-      padding: 4px 12px;
-      font-size: 0.8rem;
-      color: #9b93ff;
-      font-weight: 600;
-      margin-top: 10px;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(108,99,255,0.14); border: 1px solid rgba(108,99,255,0.25);
+      border-radius: 20px; padding: 4px 12px;
+      font-size: 0.8rem; color: #9b93ff; font-weight: 600; margin-top: 10px;
     }
 
-
-    .lang-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
-    .lang-btn{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--bg3);border:1.5px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;font-size:.85rem;font-weight:600;color:var(--text2);transition:all var(--transition);font-family:var(--font-body);width:100%}
-    .lang-btn:hover{border-color:var(--primary);color:var(--text);background:rgba(108,99,255,.08)}
-    .lang-btn.active{border-color:var(--primary);background:rgba(108,99,255,.15);color:var(--text)}
-    .lang-btn .lf{font-size:1.2rem}
+    /* Lang grid */
+    .lang-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px,1fr)); gap: 10px; margin-top: 12px; }
+    .lang-btn { display: flex; align-items: center; gap: 8px; padding: 10px 14px;
+      background: var(--bg3); border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+      cursor: pointer; font-size: .85rem; font-weight: 600; color: var(--text2);
+      transition: all var(--transition); font-family: var(--font-body); width: 100%; }
+    .lang-btn:hover { border-color: var(--primary); color: var(--text); background: rgba(108,99,255,.08); }
+    .lang-btn.active { border-color: var(--primary); background: rgba(108,99,255,.15); color: var(--text); }
+    .lang-btn .lf { font-size: 1.2rem; }
 
     /* Danger zone */
-    .danger-zone {
-      border-color: rgba(255,107,107,0.3);
-      background: rgba(255,107,107,0.04);
-    }
-
+    .danger-zone { border-color: rgba(255,107,107,0.3); background: rgba(255,107,107,0.04); }
     .danger-zone h3 { color: var(--warn); }
   </style>
 </head>
@@ -84,7 +93,7 @@
 <header class="navbar">
   <div class="logo">HabitFlow+</div>
   <div class="menu-icon" onclick="toggleMenu()">☰</div>
-        <nav class="nav-links" id="navLinks">
+  <nav class="nav-links" id="navLinks">
     <a href="dashboard.html">Dashboard</a>
     <a href="analytics.html">Analytics</a>
     <div class="nav-dropdown">
@@ -115,7 +124,7 @@
     </div>
     <a href="profile.html">Profile</a>
     <button class="theme-toggle" id="themeToggleBtn" onclick="toggleDarkMode()">&#9728;&#65039; Light</button>
-    <a href="#" onclick="logout()" style="color:var(--warn);" id="logoutLink">Logout</a>
+    <a href="#" onclick="logout()" style="color:var(--warn);">Logout</a>
   </nav>
 </header>
 
@@ -129,38 +138,47 @@
 
     <!-- Left: Avatar card -->
     <div class="card avatar-card">
-      <div class="avatar" id="avatarInitial">?</div>
+
+      <!-- Photo upload -->
+      <div class="avatar-wrap" onclick="document.getElementById('photoInput').click()" title="Click to change photo">
+        <div class="avatar" id="avatarEl">
+          <span id="avatarInitial">?</span>
+        </div>
+        <div class="avatar-edit-icon">✏️</div>
+      </div>
+      <p class="avatar-hint">Click photo to change</p>
+      <input type="file" id="photoInput" accept="image/*" onchange="handlePhotoUpload(event)" />
+
       <div class="avatar-name" id="avatarName">Loading…</div>
       <div class="avatar-email" id="avatarEmail"></div>
       <div class="profile-level" id="profileLevel">✦ Level 1</div>
 
       <hr class="divider" style="margin:20px 0" />
 
-      <button class="btn btn-ghost btn-full" onclick="logout()">Sign out</button>
+      <!-- Remove photo button (hidden until photo set) -->
+      <button id="removePhotoBtn" onclick="removePhoto()" style="display:none;margin-bottom:10px;width:100%;padding:8px 16px;background:rgba(255,107,107,0.1);border:1.5px solid rgba(255,107,107,0.35);border-radius:var(--radius-sm);color:var(--warn);font-size:0.82rem;font-weight:600;cursor:pointer;font-family:var(--font-body);">🗑 Remove Photo</button>
+
+      <button class="btn btn-ghost btn-full" id="signOutBtn" onclick="logout()">Sign out</button>
     </div>
 
-    <!-- Right: Edit form + settings -->
+    <!-- Right: forms -->
     <div style="display:flex;flex-direction:column;gap:16px;">
 
       <!-- Edit profile -->
       <div class="card">
         <h3 style="margin-bottom:20px">Edit Profile</h3>
-
         <div class="form-group">
           <label for="profileName">Full Name</label>
           <input type="text" id="profileName" placeholder="Your name" />
         </div>
-
         <div class="form-group">
           <label for="profileEmail">Email</label>
           <input type="email" id="profileEmail" placeholder="you@example.com" />
         </div>
-
         <div class="form-group">
           <label for="newPassword">New Password <span style="color:var(--text3);font-weight:400;text-transform:none;letter-spacing:0">(leave blank to keep current)</span></label>
           <input type="password" id="newPassword" placeholder="••••••••" />
         </div>
-
         <button class="btn btn-primary" onclick="saveProfile()" id="saveBtn">Save Changes</button>
         <p id="profileMsg" class="form-success" style="display:none;margin-top:10px;"></p>
         <p id="profileErr" class="form-error"   style="display:none;margin-top:10px;"></p>
@@ -169,7 +187,6 @@
       <!-- Preferences -->
       <div class="card">
         <h3 style="margin-bottom:20px">Preferences</h3>
-
         <div class="form-group">
           <label>Theme</label>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -177,19 +194,15 @@
             <button class="btn btn-ghost btn-sm" onclick="setTheme('light')">☀️ Light</button>
           </div>
         </div>
-
         <div class="form-group">
           <label>Browser Notifications</label>
-          <button class="btn btn-ghost btn-sm" onclick="requestNotifPerm()" id="notifBtn">
-            Enable Notifications 🔔
-          </button>
+          <button class="btn btn-ghost btn-sm" onclick="requestNotifPerm()" id="notifBtn">Enable Notifications 🔔</button>
         </div>
       </div>
 
-
-      <!-- Language Switcher -->
+      <!-- Language -->
       <div class="card" id="langCard">
-        <h3 style="margin-bottom:6px">Language / भाषा / மொழி</h3>
+        <h3 style="margin-bottom:6px">Language</h3>
         <p style="font-size:.84rem;color:var(--text3);margin-bottom:12px">Choose your preferred language for the app</p>
         <div class="lang-grid" id="langGrid"></div>
       </div>
@@ -208,20 +221,72 @@
 <script>
 const user = JSON.parse(localStorage.getItem("user") || "{}");
 
-/* ── Populate ── */
+/* ── Profile Photo ─────────────────────────────── */
+function handlePhotoUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  // Max 2MB
+  if (file.size > 2 * 1024 * 1024) {
+    showToast("Image too large. Please use an image under 2MB.", "error");
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const dataUrl = ev.target.result;
+    // Save to localStorage
+    localStorage.setItem("profilePhoto", dataUrl);
+    applyPhoto(dataUrl);
+    showToast("Profile photo updated! ✓");
+  };
+  reader.readAsDataURL(file);
+}
+
+function applyPhoto(dataUrl) {
+  const avatarEl  = document.getElementById("avatarEl");
+  const removeBtn = document.getElementById("removePhotoBtn");
+  if (dataUrl) {
+    avatarEl.innerHTML = '<img src="' + dataUrl + '" alt="Profile photo" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />';
+    if (removeBtn) removeBtn.style.setProperty("display", "block", "important");
+  } else {
+    const name = (user.name || document.getElementById("profileName")?.value || "?")[0].toUpperCase();
+    avatarEl.innerHTML = '<span id="avatarInitial">' + name + '</span>';
+    if (removeBtn) removeBtn.style.setProperty("display", "none", "important");
+  }
+}
+
+function removePhoto() {
+  if (!confirm("Remove your profile photo?")) return;
+  localStorage.removeItem("profilePhoto");
+  applyPhoto(null);
+  showToast("Photo removed");
+}
+
+/* ── Populate ──────────────────────────────────── */
 function populateProfile() {
   if (!user.name) return;
   document.getElementById("profileName").value  = user.name;
   document.getElementById("profileEmail").value = user.email || "";
-  document.getElementById("avatarInitial").textContent = user.name[0].toUpperCase();
-  document.getElementById("avatarName").textContent    = user.name;
-  document.getElementById("avatarEmail").textContent   = user.email || "";
+  document.getElementById("avatarName").textContent  = user.name;
+  document.getElementById("avatarEmail").textContent = user.email || "";
+
+  // Apply saved photo OR show initial
+  const savedPhoto = localStorage.getItem("profilePhoto");
+  const removeBtn  = document.getElementById("removePhotoBtn");
+  if (savedPhoto) {
+    applyPhoto(savedPhoto);
+  } else {
+    document.getElementById("avatarEl").innerHTML =
+      '<span id="avatarInitial">' + user.name[0].toUpperCase() + '</span>';
+    if (removeBtn) removeBtn.style.setProperty("display", "none", "important");
+  }
 }
 
-/* ── Load level from analytics ── */
+/* ── Level ─────────────────────────────────────── */
 async function loadLevel() {
   try {
-    const res  = await fetch("http://localhost:5000/api/habits/analytics", {
+    const res  = await fetch("https://habitflow-backend-iota.vercel.app//api/habits/analytics", {
       headers: { Authorization: "Bearer " + token }
     });
     const data = await res.json();
@@ -229,7 +294,7 @@ async function loadLevel() {
   } catch { /* ignore */ }
 }
 
-/* ── Save ── */
+/* ── Save ──────────────────────────────────────── */
 async function saveProfile() {
   const name     = document.getElementById("profileName").value.trim();
   const email    = document.getElementById("profileEmail").value.trim();
@@ -254,31 +319,31 @@ async function saveProfile() {
   if (password) payload.password = password;
 
   try {
-    const res  = await fetch("http://localhost:5000/api/auth/profile", {
+    const res  = await fetch("https://habitflow-backend-iota.vercel.app//api/auth/profile", {
       method: "PUT",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
       body: JSON.stringify(payload)
     });
     const data = await res.json();
-
     if (!res.ok) {
       errEl.textContent = "⚠ " + (data.message || "Update failed.");
       errEl.style.display = "flex";
     } else {
-      // Update local storage
       const updated = { ...user, name, email };
       localStorage.setItem("user", JSON.stringify(updated));
-      document.getElementById("avatarInitial").textContent = name[0].toUpperCase();
-      document.getElementById("avatarName").textContent    = name;
-      document.getElementById("avatarEmail").textContent   = email;
-
+      document.getElementById("avatarName").textContent = name;
+      document.getElementById("avatarEmail").textContent = email;
+      // Update initial if no photo
+      if (!localStorage.getItem("profilePhoto")) {
+        const el = document.getElementById("avatarEl");
+        if (el) el.innerHTML = '<span id="avatarInitial">' + name[0].toUpperCase() + '</span>';
+      }
       msgEl.textContent = "✓ Profile updated successfully!";
       msgEl.style.display = "block";
       showToast("Profile saved ✓");
       document.getElementById("newPassword").value = "";
     }
   } catch {
-    // Fallback: save to localStorage only (no backend profile endpoint)
     const updated = { ...user, name, email };
     localStorage.setItem("user", JSON.stringify(updated));
     msgEl.textContent = "✓ Saved locally (backend offline)";
@@ -289,7 +354,7 @@ async function saveProfile() {
   btn.disabled = false;
 }
 
-/* ── Theme helper ── */
+/* ── Theme ─────────────────────────────────────── */
 function setTheme(t) {
   document.documentElement.setAttribute("data-theme", t);
   localStorage.setItem("theme", t);
@@ -298,7 +363,7 @@ function setTheme(t) {
   showToast("Theme changed to " + t + " mode");
 }
 
-/* ── Notif ── */
+/* ── Notifications ─────────────────────────────── */
 function requestNotifPerm() {
   if (!("Notification" in window)) { showToast("Notifications not supported", "error"); return; }
   Notification.requestPermission().then(p => {
@@ -311,75 +376,63 @@ function requestNotifPerm() {
   });
 }
 
-/* ── Delete ── */
+/* ── Delete ────────────────────────────────────── */
 function confirmDelete() {
   if (confirm("Are you sure? This cannot be undone.")) {
-    showToast("Account deleted (add backend call here)", "error");
+    localStorage.clear();
+    showToast("Account deleted", "error");
     setTimeout(logout, 1500);
   }
 }
 
-/* ── Theme button label ── */
-(function () {
-  const theme = localStorage.getItem("theme") || "dark";
-  const btn = document.getElementById("themeToggleBtn");
+/* ── Language Switcher ─────────────────────────── */
+var LANG_NATIVE = {
+  en:"English", hi:"\u0939\u093f\u0928\u094d\u0926\u0940",
+  ta:"\u0ba4\u0bae\u0bbf\u0bb4\u0bcd", te:"\u0c24\u0c46\u0c32\u0c41\u0c17\u0c41",
+  fr:"Fran\u00e7ais", es:"Espa\u00f1ol",
+  ja:"\u65e5\u672c\u8a9e", de:"Deutsch", bn:"\u09ac\u09be\u0982\u09b2\u09be"
+};
+var LANG_FLAG = {
+  en:"\ud83c\udde7\ud83c\uddf7", hi:"\ud83c\uddee\ud83c\uddf3",
+  ta:"\ud83c\uddee\ud83c\uddf3", te:"\ud83c\uddee\ud83c\uddf3",
+  fr:"\ud83c\uddeb\ud83c\uddf7", es:"\ud83c\uddea\ud83c\uddf8",
+  ja:"\ud83c\uddef\ud83c\uddf5", de:"\ud83c\udde9\ud83c\uddea",
+  bn:"\ud83c\udde7\ud83c\udde9"
+};
+
+function renderLangGrid() {
+  var cur = localStorage.getItem("hf_lang") || "en";
+  var g = document.getElementById("langGrid");
+  if (!g) return;
+  g.innerHTML = Object.keys(LANG_NATIVE).map(function(code) {
+    var active = code === cur ? " active" : "";
+    return '<button class="lang-btn' + active + '" onclick="switchLang(\'' + code + '\')">'
+      + '<span class="lf">' + LANG_FLAG[code] + '</span>'
+      + '<span>' + LANG_NATIVE[code] + '</span></button>';
+  }).join("");
+}
+
+function switchLang(code) {
+  localStorage.setItem("hf_lang", code);
+  if (typeof window.HF_applyLang === "function") window.HF_applyLang(code);
+  renderLangGrid();
+  showToast("Language: " + LANG_NATIVE[code]);
+}
+
+/* ── Init ──────────────────────────────────────── */
+(function() {
+  var theme = localStorage.getItem("theme") || "dark";
+  var btn = document.getElementById("themeToggleBtn");
   if (btn) btn.textContent = theme === "dark" ? "☀️ Light" : "🌙 Dark";
-  if (Notification.permission === "granted") {
-    const nb = document.getElementById("notifBtn");
+  if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+    var nb = document.getElementById("notifBtn");
     if (nb) nb.textContent = "✓ Notifications enabled";
   }
 })();
 
-/* Language Switcher */
-var LANGS=[
-  {code:"en",name:"English",flag:"GB"},
-  {code:"hi",name:"Hindi / hI",flag:"IN"},
-  {code:"ta",name:"Tamil / ta",flag:"IN"},
-  {code:"te",name:"Telugu / te",flag:"IN"},
-  {code:"fr",name:"Francais",flag:"FR"},
-  {code:"es",name:"Espanol",flag:"ES"},
-  {code:"ja",name:"Japanese",flag:"JP"},
-  {code:"de",name:"Deutsch",flag:"DE"},
-  {code:"bn",name:"Bangla / bn",flag:"BD"}
-];
-var LANG_NATIVE={en:"English",hi:"\u0939\u093f\u0928\u094d\u0926\u0940",ta:"\u0ba4\u0bae\u0bbf\u0bb4\u0bcd",te:"\u0c24\u0c46\u0c32\u0c41\u0c17\u0c41",fr:"Fran\u00e7ais",es:"Espa\u00f1ol",ja:"\u65e5\u672c\u8a9e",de:"Deutsch",bn:"\u09ac\u09be\u0982\u09b2\u09be"};
-var LANG_FLAG={en:"\ud83c\udde7\ud83c\uddf7",hi:"\ud83c\uddee\ud83c\uddf3",ta:"\ud83c\uddee\ud83c\uddf3",te:"\ud83c\uddee\ud83c\uddf3",fr:"\ud83c\uddeb\ud83c\uddf7",es:"\ud83c\uddea\ud83c\uddf8",ja:"\ud83c\uddef\ud83c\uddf5",de:"\ud83c\udde9\ud83c\uddea",bn:"\ud83c\udde7\ud83c\udde9"};
-
-function renderLangGrid(){
-  var cur=localStorage.getItem("hf_lang")||"en";
-  var g=document.getElementById("langGrid");
-  if(!g)return;
-  g.innerHTML=Object.keys(LANG_NATIVE).map(function(code){
-    var active=code===cur?" active":"";
-    return '<button class="lang-btn'+active+'" onclick="switchLang(\'' +code+ '\')">'
-      +'<span class="lf">'+LANG_FLAG[code]+'</span>'
-      +'<span>'+LANG_NATIVE[code]+'</span>'
-      +'</button>';
-  }).join("");
-}
-
-function switchLang(code){
-  localStorage.setItem("hf_lang",code);
-  if(typeof window.HF_applyLang==="function") window.HF_applyLang(code);
-  renderLangGrid();
-  var lang=(window.HF_LANGS&&window.HF_LANGS[code])||{};
-  var p=lang.profile||{};
-  var t=lang.common||{};
-  if(p.title){var el=document.querySelector(".page-header h1");if(el)el.textContent=p.title;}
-  if(p.subtitle){var el=document.querySelector(".page-header p");if(el)el.textContent=p.subtitle;}
-  if(p.saveChanges){var el=document.getElementById("saveBtn");if(el)el.textContent=p.saveChanges;}
-  if(p.signOut){var el=document.querySelector(".avatar-card .btn-ghost");if(el)el.textContent=p.signOut;}
-  if(p.deleteAccount){var el=document.querySelector(".btn-danger");if(el)el.textContent=p.deleteAccount;}
-  if(p.dangerZone){var el=document.querySelector(".danger-zone h3");if(el)el.textContent=p.dangerZone;}
-  if(p.dangerDesc){var el=document.querySelector(".danger-zone p");if(el)el.textContent=p.dangerDesc;}
-  showToast("Language: "+LANG_NATIVE[code]);
-}
-
-renderLangGrid();
-(function(){var c=localStorage.getItem("hf_lang")||"en";if(c!=="en")switchLang(c);})();
-
 populateProfile();
 loadLevel();
+renderLangGrid();
 </script>
 </body>
 </html>

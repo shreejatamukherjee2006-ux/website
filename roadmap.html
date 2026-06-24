@@ -72,9 +72,9 @@
   <div class="page-header"><h1>&#128506; Habit Roadmap</h1><p>Your complete habit journey from day one to now</p></div>
   <div class="summary-row">
     <div class="stat-card"><span class="stat-label">Days Active</span><span class="stat-value" id="rmDays">0</span></div>
-    <div class="stat-card"><span class="stat-label">Milestones</span><span class="stat-value" id="rmMiles">0&#127942;</span></div>
+    <div class="stat-card"><span class="stat-label">Milestones</span><span class="stat-value" id="rmMiles">0🏆</span></div>
     <div class="stat-card"><span class="stat-label">Total Completions</span><span class="stat-value" id="rmComp">0</span></div>
-    <div class="stat-card"><span class="stat-label">Best Streak</span><span class="stat-value" id="rmStreak">0&#128293;</span></div>
+    <div class="stat-card"><span class="stat-label">Best Streak</span><span class="stat-value" id="rmStreak">0🔥</span></div>
   </div>
   <div class="filter-row">
     <button class="filter-pill active" onclick="setFilter('all',this)">All Events</button>
@@ -88,7 +88,7 @@
 var allHabits=[];var allEvents=[];var currentFilter="all";
 async function loadData(){
   try{
-    var r=await fetch("http://localhost:5000/api/habits",{headers:{Authorization:"Bearer "+token}});
+    var r=await fetch("https://habitflow-backend-iota.vercel.app//api/habits",{headers:{Authorization:"Bearer "+token}});
     allHabits=await r.json();
     buildEvents();renderTimeline();updateSummary();
   }catch(e){document.getElementById("timeline").innerHTML='<p style="color:var(--text3)">Could not load data.</p>';}
@@ -100,7 +100,7 @@ function buildEvents(){
   allHabits.forEach(function(h){
     var created=h.createdAt?h.createdAt.split("T")[0]:null;
     if(created) allEvents.push({date:created,type:"habit",title:"&#10133; Added: "+h.title,desc:"Category: "+h.category,tags:["habit",h.category]});
-    if(h.streak>=3) allEvents.push({date:new Date().toISOString().split("T")[0],type:"streak",title:"&#128293; 3-Day Streak: "+h.title,desc:"Completed 3 days in a row!",tags:["streak","green"]});
+    if(h.streak>=3) allEvents.push({date:new Date().toISOString().split("T")[0],type:"streak",title:"🔥 3-Day Streak: "+h.title,desc:"Completed 3 days in a row!",tags:["streak","green"]});
     if(h.streak>=7) allEvents.push({date:new Date().toISOString().split("T")[0],type:"milestone",title:"&#129351; 7-Day Streak: "+h.title,desc:"One full week of consistency!",tags:["milestone","streak"]});
     if(h.streak>=30) allEvents.push({date:new Date().toISOString().split("T")[0],type:"milestone",title:"&#129350; 30-Day Streak: "+h.title,desc:"Habit Master unlocked!",tags:["milestone","streak"]});
     var comps=h.completedDates||[];
@@ -145,9 +145,9 @@ function updateSummary(){
   var signup=localStorage.getItem("signupDate");
   var days=signup?Math.floor((new Date()-new Date(signup))/(1000*60*60*24))+1:1;
   document.getElementById("rmDays").textContent=days;
-  document.getElementById("rmMiles").textContent=miles+"&#127942;";
+  document.getElementById("rmMiles").innerHTML=miles+"&#127942;";
   document.getElementById("rmComp").textContent=comps;
-  document.getElementById("rmStreak").textContent=best+"&#128293;";
+  document.getElementById("rmStreak").innerHTML=best+"&#128293;";
 }
 loadData();
 </script>

@@ -159,7 +159,7 @@ let selectedFile = null;
 
 async function loadHabits() {
   try {
-    const res = await fetch("http://localhost:5000/api/habits", {
+    const res = await fetch("https://habitflow-backend-iota.vercel.app//api/habits", {
       headers: { Authorization: "Bearer " + token }
     });
     allHabits = await res.json();

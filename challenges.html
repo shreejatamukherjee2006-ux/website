@@ -73,7 +73,7 @@
     <div class="stat-card"><span class="stat-label">Active</span><span class="stat-value" id="sActive">0</span></div>
     <div class="stat-card"><span class="stat-label">Completed</span><span class="stat-value" id="sComp">0</span></div>
     <div class="stat-card"><span class="stat-label">Win Rate</span><span class="stat-value" id="sWin">0%</span></div>
-    <div class="stat-card"><span class="stat-label">Best Streak</span><span class="stat-value" id="sBest">0&#128293;</span></div>
+    <div class="stat-card"><span class="stat-label">Best Streak</span><span class="stat-value" id="sBest">0🔥</span></div>
   </div>
   <div class="card" style="margin-bottom:24px">
     <h3 style="margin-bottom:16px">Create a Challenge</h3>
@@ -117,7 +117,7 @@ function selPresetFn(i){
 }
 async function loadHabits(){
   try{
-    var r=await fetch("http://localhost:5000/api/habits",{headers:{Authorization:"Bearer "+token}});
+    var r=await fetch("https://habitflow-backend-iota.vercel.app//api/habits",{headers:{Authorization:"Bearer "+token}});
     allHabits=await r.json();
     var s=document.getElementById("cHabit");
     allHabits.forEach(function(h){var o=document.createElement("option");o.value=h._id;o.textContent=(CATEGORY_ICONS[h.category]||"✨")+" "+h.title;s.appendChild(o);});
@@ -181,7 +181,7 @@ function markDay(id){
   var c=chals.find(function(c){return c.id===id;});
   if(!c)return;
   if(!c.done)c.done=[];
-  if(c.done.indexOf(today)<0){c.done.push(today);localStorage.setItem("challenges",JSON.stringify(chals));showToast("Day marked! Keep going &#128293;");renderChallenges();updateStats();}
+  if(c.done.indexOf(today)<0){c.done.push(today);localStorage.setItem("challenges",JSON.stringify(chals));showToast("Day marked! Keep going 🔥");renderChallenges();updateStats();}
 }
 function delChallenge(id){
   if(!confirm("Delete this challenge?"))return;
@@ -198,7 +198,7 @@ function updateStats(){
   document.getElementById("sActive").textContent=active;
   document.getElementById("sComp").textContent=comp;
   document.getElementById("sWin").textContent=(comp>0?Math.round((won/comp)*100):0)+"%";
-  document.getElementById("sBest").textContent=best+"&#128293;";
+  document.getElementById("sBest").innerHTML=best+"🔥";
 }
 renderPresets();loadHabits();updateStats();
 </script>

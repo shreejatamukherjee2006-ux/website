@@ -287,7 +287,7 @@ const BADGE_STYLES = [
 /* ── Load Analytics ── */
 async function loadAnalytics() {
   try {
-    const res  = await fetch("http://localhost:5000/api/habits/analytics", {
+    const res  = await fetch("https://habitflow-backend-iota.vercel.app//api/habits/analytics", {
       headers: { Authorization: "Bearer " + token }
     });
     const data = await res.json();
@@ -350,8 +350,75 @@ async function loadAnalytics() {
     }
 
   } catch {
-    showToast("Could not load analytics — is the server running?", "error");
+    showToast("Backend offline — showing demo data", "error");
+    loadMockAnalytics();
   }
+}
+
+/* ── Mock data fallback (backend offline) ── */
+function loadMockAnalytics() {
+  const habits = JSON.parse(localStorage.getItem("habits") || "[]");
+  const numHabits = habits.length || 3;
+
+  // Pull any locally stored XP / streak info
+  const localXP  = parseInt(localStorage.getItem("totalXP"))  || 240;
+  const localStreak = parseInt(localStorage.getItem("bestStreak")) || 5;
+
+  const lvl  = Math.floor(localXP / 100) + 1;
+  const xpMod = localXP % 100;
+
+  document.getElementById("levelBadge").textContent = lvl;
+  document.getElementById("levelText").textContent  = "Level " + lvl;
+  document.getElementById("xpText").textContent     = localXP + " XP";
+  document.getElementById("nextLevelText").textContent = (100 - xpMod) + " XP to next level";
+  document.getElementById("xpBar").style.width = xpMod + "%";
+
+  document.getElementById("totalHabits").textContent      = numHabits;
+  document.getElementById("totalCompletions").textContent = localXP / 10 | 0;
+  document.getElementById("bestStreak").textContent       = localStreak + "🔥";
+  document.getElementById("completionRate").textContent   = "72%";
+
+  // Weekly chart - demo curve
+  if (weeklyChart) {
+    weeklyChart.data.datasets[0].data = [2, 3, 2, 4, 3, 5, 4];
+    weeklyChart.update();
+  }
+
+  // Category chart - demo spread
+  if (categoryChart) {
+    categoryChart.data.datasets[0].data = [3, 2, 4, 1, 2];
+    categoryChart.update();
+  }
+
+  // Heatmap - random but seeded demo
+  const hmap = document.getElementById("heatmap");
+  hmap.innerHTML = "";
+  for (let i = 0; i < 90; i++) {
+    const d = document.createElement("div");
+    const val = Math.floor(Math.abs(Math.sin(i * 0.4 + 1.2)) * 5);
+    d.className = "level-" + Math.min(val, 4);
+    d.title = "Day " + (i+1) + ": " + val + " completion" + (val !== 1 ? "s" : "");
+    hmap.appendChild(d);
+  }
+
+  // Demo badges
+  const demoBadges = ["🌟 First Habit", "🔥 3-Day Streak", "💪 10 Completions", "📅 Week Warrior"];
+  const bc = document.getElementById("badgeContainer");
+  bc.innerHTML = "";
+  demoBadges.forEach((badge, i) => {
+    const s = BADGE_STYLES[i % BADGE_STYLES.length];
+    const d = document.createElement("div");
+    d.className = "badge-card";
+    d.style.cssText = "background:" + s.bg + ";border-color:" + s.border + ";color:" + s.color + ";animation-delay:" + (i*0.08) + "s";
+    d.textContent = badge;
+    bc.appendChild(d);
+  });
+
+  // Banner to tell user this is offline mode
+  const banner = document.createElement("div");
+  banner.style.cssText = "background:rgba(255,186,38,.1);border:1px solid rgba(255,186,38,.3);border-radius:10px;padding:12px 16px;font-size:.85rem;color:#ffba26;margin-top:16px;text-align:center;";
+  banner.innerHTML = "⚠️ <strong>Offline mode</strong> — Start the backend server for live data. <code>cd habitflow-backend && nodemon server.js</code>";
+  document.querySelector(".container").appendChild(banner);
 }
 
 function closeLevelModal() {
