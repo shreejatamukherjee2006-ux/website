@@ -130,7 +130,7 @@ document.getElementById("sbtn2").onclick=sendMsg;
 document.getElementById("cin").onkeydown=function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMsg();}};
 document.getElementById("cin").oninput=function(){this.style.height="auto";this.style.height=this.scrollHeight+"px";};
 async function init(){
-  try{var r=await fetch("https://habitflow-backend-iota.vercel.app//api/habits",{headers:{Authorization:"Bearer "+token}});habits=await r.json();renderStats();}catch(e){habits=[];}
+  try{var r=await fetch("https://habitflow-backend-tan.vercel.app/api/habits",{headers:{Authorization:"Bearer "+token}});habits=await r.json();renderStats();}catch(e){habits=[];}
   addMsg("ai","Hi! I am Coach Aria, your personal AI habit coach. I have your real habit data and I am ready to give you personalised advice based on YOUR actual numbers.\n\nAsk me anything or pick a quick question!");
 }
 function renderStats(){
@@ -166,7 +166,7 @@ async function sendQ(txt){
   addMsg("user",txt);hist.push({role:"user",content:txt});
   busy=true;document.getElementById("sbtn2").disabled=true;showTyping();
   try{
-    var res=await fetch("https://habitflow-backend-iota.vercel.app//api/ai/coach",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({message:txt})});
+    var res=await fetch("https://habitflow-backend-tan.vercel.app/api/ai/coach",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({message:txt})});
     var data=await res.json();
     var reply=data.reply||"Sorry, I could not respond right now.";
     document.getElementById("typing").remove();addMsg("ai",reply);hist.push({role:"assistant",content:reply});

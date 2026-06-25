@@ -372,7 +372,7 @@ async function generatePlan(){
     +'<p style="margin-top:20px;font-size:.78rem;color:var(--text3)">This may take 15–20 seconds...</p></div>';
 
   try{
-    var res=await fetch("https://habitflow-backend-iota.vercel.app//api/ai/plan",{
+    var res=await fetch("https://habitflow-backend-tan.vercel.app/api/ai/plan",{
       method:"POST",
       headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
       body:JSON.stringify({goal,timeAvailable:planTime,level:planLevel,duration:planDuration,wakeTime:wakeAmPm,sleepTime:sleepAmPm})
@@ -604,7 +604,7 @@ async function addHabit(btn){
   if(btn.classList.contains("added"))return;
   var title=decodeURIComponent(btn.dataset.title), cat=btn.dataset.cat;
   try{
-    var res=await fetch("https://habitflow-backend-iota.vercel.app//api/habits",{method:"POST",
+    var res=await fetch("https://habitflow-backend-tan.vercel.app/api/habits",{method:"POST",
       headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
       body:JSON.stringify({title,category:cat})});
     if(res.ok){
@@ -621,7 +621,7 @@ async function addAllHabits(){
   var count=0;
   for(var btn of btns){
     try{
-      var res=await fetch("https://habitflow-backend-iota.vercel.app//api/habits",{method:"POST",
+      var res=await fetch("https://habitflow-backend-tan.vercel.app/api/habits",{method:"POST",
         headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
         body:JSON.stringify({title:decodeURIComponent(btn.dataset.title),category:btn.dataset.cat})});
       if(res.ok){btn.textContent="✓ Added";btn.classList.add("added");count++;}

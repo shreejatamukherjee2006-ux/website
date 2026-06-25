@@ -88,7 +88,7 @@
 var allHabits=[];var allEvents=[];var currentFilter="all";
 async function loadData(){
   try{
-    var r=await fetch("https://habitflow-backend-iota.vercel.app//api/habits",{headers:{Authorization:"Bearer "+token}});
+    var r=await fetch("https://habitflow-backend-tan.vercel.app/api/habits",{headers:{Authorization:"Bearer "+token}});
     allHabits=await r.json();
     buildEvents();renderTimeline();updateSummary();
   }catch(e){document.getElementById("timeline").innerHTML='<p style="color:var(--text3)">Could not load data.</p>';}

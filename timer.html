@@ -333,7 +333,7 @@ function renderLog() {
 
 async function loadHabits() {
   try {
-    var res = await fetch('https://habitflow-backend-iota.vercel.app//api/habits', {
+    var res = await fetch('https://habitflow-backend-tan.vercel.app/api/habits', {
       headers: { Authorization: 'Bearer ' + token }
     });
     var habits = await res.json();

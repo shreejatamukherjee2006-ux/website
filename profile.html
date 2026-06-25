@@ -286,7 +286,7 @@ function populateProfile() {
 /* ── Level ─────────────────────────────────────── */
 async function loadLevel() {
   try {
-    const res  = await fetch("https://habitflow-backend-iota.vercel.app//api/habits/analytics", {
+    const res  = await fetch("https://habitflow-backend-tan.vercel.app/api/habits/analytics", {
       headers: { Authorization: "Bearer " + token }
     });
     const data = await res.json();
@@ -319,7 +319,7 @@ async function saveProfile() {
   if (password) payload.password = password;
 
   try {
-    const res  = await fetch("https://habitflow-backend-iota.vercel.app//api/auth/profile", {
+    const res  = await fetch("https://habitflow-backend-tan.vercel.app/api/auth/profile", {
       method: "PUT",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
       body: JSON.stringify(payload)

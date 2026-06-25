@@ -136,6 +136,7 @@
 </div>
 
 <script src="js/app.js"></script>
+<script src="js/translations.js"></script>
 <script>
 function checkStrength(pw) {
   const bar  = document.getElementById("pwBar");
@@ -188,7 +189,7 @@ async function signup() {
   btn.classList.add("btn-loading");
 
   try {
-    const res  = await fetch("https://habitflow-backend-iota.vercel.app//api/auth/register", {
+    const res  = await fetch("https://habitflow-backend-tan.vercel.app/api/auth/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name, email, password })

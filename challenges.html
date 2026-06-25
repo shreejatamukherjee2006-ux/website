@@ -117,7 +117,7 @@ function selPresetFn(i){
 }
 async function loadHabits(){
   try{
-    var r=await fetch("https://habitflow-backend-iota.vercel.app//api/habits",{headers:{Authorization:"Bearer "+token}});
+    var r=await fetch("https://habitflow-backend-tan.vercel.app/api/habits",{headers:{Authorization:"Bearer "+token}});
     allHabits=await r.json();
     var s=document.getElementById("cHabit");
     allHabits.forEach(function(h){var o=document.createElement("option");o.value=h._id;o.textContent=(CATEGORY_ICONS[h.category]||"✨")+" "+h.title;s.appendChild(o);});
