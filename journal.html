@@ -160,7 +160,7 @@ const MOOD_COLORS = {
 
 async function loadHabits() {
   try {
-    const res = await fetch("https://habitflow-backend-tan.vercel.app/api/habits", {
+    const res = await fetch(API+"/habits", {
       headers: { Authorization: "Bearer " + token }
     });
     allHabits = await res.json();

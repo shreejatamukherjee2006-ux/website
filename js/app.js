@@ -1,5 +1,12 @@
 /* HabitFlow+ Shared Utilities */
 
+/* API base URL — the one place to change the backend address.
+   Running locally (localhost / 127.0.0.1) → your local backend.
+   Anywhere else → the deployed backend on Render. */
+var API = (location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.protocol === "file:")
+  ? "http://localhost:5000/api"
+  : "https://habitflow-api-l6bq.onrender.com/api";
+
 (function () {
   var saved = localStorage.getItem("theme") || "dark";
   document.documentElement.setAttribute("data-theme", saved);

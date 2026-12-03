@@ -127,7 +127,7 @@ var HABIT_DB=[
 
 async function loadAndAnalyze(){
   try{
-    var r=await fetch("https://habitflow-backend-tan.vercel.app/api/habits",{headers:{Authorization:"Bearer "+token}});
+    var r=await fetch(API+"/habits",{headers:{Authorization:"Bearer "+token}});
     allHabits=await r.json();
     buildInsights();
     buildSuggestions();
@@ -208,7 +208,7 @@ async function addSuggestion(id){
   var s=allSuggestions.find(function(s){return s.id===id;});
   if(!s)return;
   try{
-    var r=await fetch("https://habitflow-backend-tan.vercel.app/api/habits",{
+    var r=await fetch(API+"/habits",{
       method:"POST",
       headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},
       body:JSON.stringify({title:s.title,category:s.category,reminderTime:s.time!=="All day"&&s.time!=="Morning"?s.time:""})

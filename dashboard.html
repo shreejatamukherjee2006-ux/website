@@ -240,7 +240,7 @@ if (user.name) {
 /* ── Load ── */
 async function loadHabits() {
   try {
-    const res = await fetch("https://habitflow-backend-tan.vercel.app/api/habits", {
+    const res = await fetch(API+"/habits", {
       headers: { Authorization: "Bearer " + token }
     });
     allHabits = await res.json();
@@ -319,7 +319,7 @@ async function addHabit() {
   if (!input.value.trim()) { showToast("Please enter a habit name", "error"); return; }
 
   try {
-    const res = await fetch("https://habitflow-backend-tan.vercel.app/api/habits", {
+    const res = await fetch(API+"/habits", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
       body: JSON.stringify({ title: input.value.trim(), category, reminderTime: reminder })
@@ -335,7 +335,7 @@ async function addHabit() {
 /* ── Complete ── */
 async function completeHabit(id) {
   try {
-    const res = await fetch(`https://habitflow-backend-tan.vercel.app/api/habits/${id}/complete`, {
+    const res = await fetch(API+`/habits/${id}/complete`, {
       method: "PATCH",
       headers: { Authorization: "Bearer " + token }
     });
@@ -349,7 +349,7 @@ async function completeHabit(id) {
 async function deleteHabit(id) {
   if (!confirm("Delete this habit?")) return;
   try {
-    const res = await fetch(`https://habitflow-backend-tan.vercel.app/api/habits/${id}`, {
+    const res = await fetch(API+`/habits/${id}`, {
       method: "DELETE",
       headers: { Authorization: "Bearer " + token }
     });
@@ -365,7 +365,7 @@ async function predictHabit(id) {
   box.style.display = "block";
   box.textContent = "Analyzing…";
   try {
-    const res  = await fetch(`https://habitflow-backend-tan.vercel.app/api/habits/predict/${id}`, {
+    const res  = await fetch(API+`/habits/predict/${id}`, {
       headers: { Authorization: "Bearer " + token }
     });
     const data = await res.json();
@@ -394,7 +394,7 @@ async function sendMessage() {
   chatBox.scrollTop = chatBox.scrollHeight;
 
   try {
-    const res  = await fetch("https://habitflow-backend-tan.vercel.app/api/assistant/chat", {
+    const res  = await fetch(API+"/assistant/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
       body: JSON.stringify({ message: msg })

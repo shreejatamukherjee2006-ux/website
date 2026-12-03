@@ -78,7 +78,7 @@
 <script>
 async function loadReport(){
   try{
-    var r=await fetch("https://habitflow-backend-tan.vercel.app/api/report/weekly",{headers:{Authorization:"Bearer "+token}});
+    var r=await fetch(API+"/report/weekly",{headers:{Authorization:"Bearer "+token}});
     if(!r.ok)throw new Error();
     var d=await r.json();
     renderReport(d);

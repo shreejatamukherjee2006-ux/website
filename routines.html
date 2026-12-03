@@ -174,7 +174,7 @@ var selectedHabits = new Set();
 
 async function loadHabits() {
   try {
-    var res = await fetch('https://habitflow-backend-tan.vercel.app/api/habits', {
+    var res = await fetch(API+'/habits', {
       headers: { Authorization: 'Bearer ' + token }
     });
     allHabits = await res.json();

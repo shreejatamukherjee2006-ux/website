@@ -189,7 +189,7 @@ async function signup() {
   btn.classList.add("btn-loading");
 
   try {
-    const res  = await fetch("https://habitflow-backend-tan.vercel.app/api/auth/register", {
+    const res  = await fetch(API+"/auth/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name, email, password })
